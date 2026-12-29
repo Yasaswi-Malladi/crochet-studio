@@ -28,11 +28,15 @@ A private copy is hosted as a Claude artifact: https://claude.ai/artifact/LaR2fp
 | `src/lessons.js` | The 20 lessons, captions, and US to UK conversion (`toUK`) |
 | `src/yarn3d.js` | `Yarn`: three.js stitch meshes, `loft`, `rev`, `ruffle`, `shells`, `part`, `shot` |
 | `src/projects.js` | One entry per project |
+| `src/pattern.js` | `Pattern.read(text, uk?)`: a written pattern into pieces, rounds and single stitches |
+| `src/former.js` | `Former`: stitches into a relaxed 3D shape, then the pieces put together |
+| `src/importer.js` | `Importer.make(record)`: a pasted pattern as a project with the usual interface |
+| `src/example.txt` | The pattern behind "Try an example" |
 | `src/p_floppy.js`, `p_standing.js`, `p_manta.js` | Pattern data, text and 3D build for the larger projects |
 | `tools/sculpt/` | Node scripts that sculpt the elephants and solve their stitch counts |
 | `tests/` | Pattern checker (Node) and browser click-through (Playwright) |
 
-Routes: `#learn-<id>`, `#projects`, `#project-<id>`, `#build-<id>`.
+Routes: `#paste`, `#paste-<id>`, `#learn-<id>`, `#projects`, `#project-<id>`, `#build-<id>`.
 
 ## Adding a project
 
@@ -47,6 +51,17 @@ Add an entry to `PROJECTS` that returns:
 - `steps()`: assembly steps as `[title, text, visible(name), highlighted(name), [yaw, pitch], lessonId?]`
 - `view, pv`: overall and per-piece camera angles. A `pv` entry can be a function of the line
 - Optional: `joins`, `base`, `faceAt`, `late`, `fit`, `pz`. Copy how the elephants and manta use them
+
+## Pasted patterns
+
+- `Pattern.read` tidies the text, groups lines into pieces (a piece starts when the round number goes back to 1, or carries on under a new heading such as BODY then HEAD), then parses each round into items and expands them into stitches `{c: symbol, k: stitch, take, make}`.
+- The stated total decides when the text is unclear. If the stitches don't reach it, they are spaced evenly and `r.why` says so. Nothing is guessed silently, and the report lists every `why`.
+- An abbreviation list in the pattern (`W: 3 single crochet in one stitch`) is read by `legend` and used for that pattern.
+- Pieces with no colour borrow one from the pattern and set `colGuess`.
+- `Former.solve` gets a first shape from the stitch counts (an inflated profile), then relaxes the whole net of stitches, so bunched decreases make a toe. Oval starts, flat discs, soles worked in back loops and ruffles are handled there.
+- `Former.assemble` places pieces by role, which comes from the heading (`ROLES` in `pattern.js`). `adj` holds the user's changes per piece: `role, up, apart, tilt`.
+- To see how a file is read: `node tests/check_import.js some-pattern.txt`. To support a new way of writing patterns, add a file to `tests/patterns` with its expected counts.
+- Only commit patterns you wrote or may redistribute.
 
 ## Adding a lesson
 
@@ -65,7 +80,7 @@ A lesson is a string of moves: `W` yarn over before inserting, `I` insert, `Y` y
 
 ## State and saving
 
-`localStorage.crochetStudio` holds everything (learned lessons, options, colours, current line per piece). When the page runs as a Claude artifact, `app.js` also saves to that user's private record through `window.claude`. Outside Claude that code does nothing.
+`localStorage.crochetStudio` holds everything (pasted patterns as text in `pats`, learned lessons, options, colours, current line per piece). When the page runs as a Claude artifact, `app.js` also saves to that user's private record through `window.claude`. Outside Claude that code does nothing.
 
 ## Known limits
 
@@ -73,6 +88,7 @@ A lesson is a string of moves: `W` yarn over before inserting, `I` insert, `Y` y
 - The stitch animations are simplified. Loops on the hook are spaced out and stretched a little so they can be told apart.
 - Saving across devices inside Claude hasn't been tested with a second device.
 - The source is compact, with short names and long lines. Reformatting it would be a sensible first job if several people will work on it.
+- The importer reads text only. Lace, garments and charts are out of scope, and placement is a guess when the pattern doesn't say where a piece goes.
 - Without WebGL the 3D models don't show. Lessons and written instructions still work.
 
 ## Ideas not started

@@ -1,0 +1,22 @@
+Ladybird
+Abbreviations:
+CH: Chain
+AM: Magic ring
+X: Single crochet
+V: Increase
+W: 3 single crochet in one stitch
+A: Decrease
+T: Half double crochet
+TV: Increase half double crochet
+FEET (x2)
+1) 7CH, start in the 2nd loop from hook: V, 4X, W in the last st, 4X on the other side of the chain (13)
+2) (12X, V) (14)
+3-5) 14X (14)
+6) (5X, A)*2 (12)
+Body
+01. AM, 6X 6 sts
+02. 6V 12 sts
+03. (X, V)*6 18 sts
+04. - 05. 18X 18 sts
+06. (T, TV)*9 27 sts
+07. A, 25X 26 sts

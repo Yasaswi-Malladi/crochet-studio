@@ -1,0 +1,12 @@
+Shell trim cushion
+Hooks: 5 mm
+Cushion front
+Round 1: 12 hdc in magic circle, sl st to first hdc to join (12)
+Round 2: Ch 2, 2 hdc in each st around, join with sl st. (24)
+Round 3: Ch 1, *sc in next 2 sts, bobble in next st* 8 times, sl st to join (24)
+Round 4: Ch 3, (dc in next st, 2 dc in next st) x12. (36)
+Round 5: [skip 2 sts, 5 dc in next st, skip 2 sts, sl st in next st] around (36)
+Round 6: FLO (3 sc, 3 sc in next st) around
+Round 7: inc 6 evenly
+Round 8: (sc, hdc, sc) in next st, sc in each remaining st
+Round 9: 3 rounds even

@@ -1,0 +1,13 @@
+Pocket mouse
+Size 3.00mm hook
+HEAD
+Rnd 1: make 8sc into magic ring
+Rnd 2: sc in all 8 st [8]
+Rnd 3: (sc, inc in next st) repeat 4 times [12]
+Rnd 4: (2sc, inc in next st) repeat 4 times [16]
+Rnd 5-8: sc in all 16 st [16]
+Rnd 9: (2sc, dec in next st) repeat 4 times [12]
+Rnd 10: (4sc, dec in next st) repeat twice [10]
+EARS (make 2)
+Rnd 1: make 6sc into magic ring, but do not make a slip stitch
+Rnd 2: Work 2 sc in each st around—12 sc.

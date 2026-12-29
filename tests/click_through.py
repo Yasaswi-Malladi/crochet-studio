@@ -27,6 +27,16 @@ with sync_playwright() as p:
         n, end, bad = page.evaluate(WALK)
         print(f'{pid}: {n} clicks, {end}', flush=True)
         if end != 'All done!' or bad: problems.append(f'{pid}: {end} {bad}')
+    # paste the example pattern, save it, build it to the end, then delete it
+    page.evaluate("location.hash='paste'"); page.wait_for_timeout(300)
+    page.click('#pex'); page.wait_for_timeout(1500)
+    if 'adds up' not in page.inner_text('#psum'): problems.append('paste: ' + page.inner_text('#psum'))
+    page.click('#psg'); page.wait_for_timeout(800)
+    n, end, bad = page.evaluate(WALK)
+    print(f'pasted example: {n} clicks, {end}', flush=True)
+    if end != 'All done!' or bad: problems.append(f'pasted example: {end} {bad}')
+    page.click('#m-design'); page.wait_for_timeout(500); page.click('[data-ad]'); page.click('[data-ad]'); page.wait_for_timeout(300)
+    if page.evaluate('PROJECTS.some(p=>p.own)'): problems.append('pasted example was not deleted')
     ids = page.evaluate("LESSONS.map(l=>l.id)")
     for lid in ids:
         page.evaluate(f"location.hash='learn-{lid}'"); page.wait_for_timeout(150)

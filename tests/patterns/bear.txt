@@ -1,0 +1,54 @@
+Bear free amigurumi pattern
+Materials:
+- Yarn: cotton, caramel
+- 9 mm safety eyes
+Abbreviations:
+R = row
+mc = magic circle (magic ring)
+ch = chain
+sc = single crochet
+inc = 2 sc in the next stitch
+dec = single crochet 2 stitches together
+(12) = number of stitches you should have at the end of the round/row
+( )*6 = repeat whatever is between the brackets the number of times stated
+Arms (make 2)
+R 1: 6 sc in mc (6)
+R 2: (inc)*6 (12)
+R 3-6: 12 sc (4 rows)
+R 7: (2 sc, dec)*3 (9)
+R 8-10: 9 sc (3 rows)
+Stuff gently with fiberfill.
+Fold top of arm flat and 1 ch, 4 sc through both sides across.
+F.o.
+Body
+R 1: 2 ch, 6 sc on the 2nd ch (6)
+R 2: (inc)*6 (12)
+R 3: (1 sc, inc)*6 (18)
+R 4: (2 sc, inc)*6 (24)
+R 5: (3 sc, inc)*6 (30)
+R 6-11: 30 sc (6 rows)
+R 12: (3 sc, dec)*6 (24)
+R 13-14: 24 sc (2 rows)
+R 15: (2 sc, dec)*6 (18)
+F.o. leaving a tail for sewing.
+Head
+R 1: 6 sc in mc (6)
+R 2: (inc)*6 (12)
+R 3: (1 sc, inc)*6 (18)
+R 4: (2 sc, inc)*6 (24)
+R 5: (3 sc, inc)*6 (30)
+R 6: (4 sc, inc)*6 (36)
+R 7-13: 36 sc (7 rows)
+R 14: (4 sc, dec)*6 (30)
+R 15: (3 sc, dec)*6 (24)
+R 16: (2 sc, dec)*6 (18)
+R 17: (1 sc, dec)*6 (12)
+R 18: (dec)*6 (6)
+Insert the eyes between R 10 and 11, 7 sts apart.
+Ears (2 pieces)
+R 1: 6 sc in mc (6)
+R 2: (inc)*6 (12)
+R 3-4: 12 sc (2 rows)
+Do not stuff.
+Sew the ears to the head between R 3 and 8.
+Embroider the nose and mouth with black thread.

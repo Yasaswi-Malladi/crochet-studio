@@ -1,0 +1,17 @@
+Octopus
+Head:
+1. 8 sc in a magic ring (8)
+2. inc x8 (16)
+3. (1 sc, inc) x8 (24)
+4. (2 sc, inc) x8 (32)
+5. (3 sc, inc) x8 (40)
+6-13. 40 sc (40)
+14. (3 sc, dec) x8 (32)
+15. (2 sc, dec) x8 (24)
+16. (1 sc, dec) x8 (16)
+17. dec x8 (8)
+Tentacles (make 8) in coral
+1. 5 sc in a magic ring (5)
+2. inc x5 (10)
+3-14. 10 sc (10)
+Sew the tentacles around the bottom of the head. Add 10 mm safety eyes and a smile.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crochet studio</title>
-<meta name="description" content="A crochet tutorial app with two sides. Learn has 20 illustrated, animated lessons where a hook and yarn make each stitch step by step, from slip knot and magic circle to bobbles, ruffles and joining pieces. Projects lets you recolour a pattern, then build it line by line or stitch by stitch, with instructions beside a woolly 3D model that grows.">
+<meta name="description" content="A crochet tutorial app with two sides. Learn has 20 illustrated, animated lessons where a hook and yarn make each stitch step by step, from slip knot and magic circle to bobbles, ruffles and joining pieces. Projects lets you recolour a pattern, then build it line by line or stitch by stitch. Paste any written pattern and it becomes a model too, with instructions beside a woolly 3D model that grows. Lilac and raspberry. Also: learn to crochet, amigurumi builder, stitch animations, row counter.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191428);--ink:light-dark(#2a2144,#f3eefe);--soft:light-dark(#5f5680,#beb4dc);--stage:light-dark(#e4dbfb,#392c63);--pale:light-dark(#f5f1fe,#241c3b);--line:light-dark(#ddd4f3,#43376b);--hot:light-dark(#cf2f64,#ff86a9);--on:light-dark(#fff,#2b0a18);--sun:#ffd05c}
@@ -47,6 +47,18 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 <style>
 #cards{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}#cards article{background:var(--pale);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}#cards canvas{background:var(--stage)}#cards .b{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1;gap:4px}#cards .r{margin-top:auto;padding-top:8px}
 </style>
+<section id="v-paste" hidden><style>
+#pgrid{display:grid;gap:22px 34px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){#pgrid{grid-template-columns:1fr 1fr}#ptx{height:min(62vh,640px)}#pside{position:sticky;top:12px;align-self:start}}
+#ptx{display:block;width:100%;height:44vh;resize:vertical;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--pale);border:2px solid var(--line);border-radius:18px;padding:14px 16px}#ptt,select{font:700 16px "Nunito Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:9px 12px;min-height:44px;width:100%}
+#pcv,#pe{background:var(--stage);border-radius:22px}#pe{padding:22px;margin:0 0 12px}#pe ul{margin:8px 0 0;padding-left:1.2em}#pe code{font:15px ui-monospace,Menlo,monospace}
+#prep .pc{border-top:1px solid var(--line);padding:12px 0 6px}#prep h3{margin:0 0 2px}#prep .pc p{margin:0 0 6px}.w{color:var(--hot);font-weight:700}#prep .fx{display:block;width:100%;text-align:left;font-weight:400;border-radius:14px;margin:0 0 8px;line-height:1.4}#prep .fx i{font-style:normal;color:var(--hot);font-weight:700}
+#adj{border-top:1px solid var(--line);padding:14px 0;margin-bottom:14px}#adj summary{font:500 19px Fredoka,sans-serif;cursor:pointer;min-height:36px}#adj .g{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;margin:14px 0}#adj>.r{margin-top:12px}.new{border:2px dashed var(--hot);background:none!important}.new .b{justify-content:center}.new .r{margin-top:8px!important}
+</style><div class="r" style="margin-bottom:10px"><button id="pback" aria-label="Back">‹</button><h1 id="ph" style="margin:0;font-size:clamp(26px,4vw,34px)"></h1></div>
+<p>Copy the whole pattern, with its headings and abbreviation list, and paste it here.</p>
+<div id="pgrid"><div><label for="ptx" class="s">Pattern text</label><textarea id="ptx" spellcheck="false" autocapitalize="off" placeholder="HEAD&#10;Round 1: 6 sc in magic ring (6)&#10;Round 2: inc around (12)&#10;Round 3: (sc, inc) x 6 (18)"></textarea>
+<div class="r" style="margin-top:12px"><button class="go" id="pgo">Build the model</button><button id="pex">Try an example</button><div class="seg" role="group" aria-label="Stitch terms in this pattern"><button id="pt-auto">Auto</button><button id="pt-us">US</button><button id="pt-uk">UK</button></div></div></div>
+<div id="pside"><div id="pe"><h3>What it can read</h3><ul><li>Rounds and rows: <code>Rnd 4:</code>, <code>R 3-6:</code>, <code>7)</code></li><li>Repeats: <code>(2 sc, inc)*6</code>, <code>*sc in next 2, dec* repeat around</code></li><li>US, UK and <code>X V A</code> short forms, plus the pattern’s own abbreviation list</li><li>Colour changes, eye positions and notes on where to sew</li></ul></div><canvas id="pcv" hidden role="img" aria-label="3D model built from the pattern. Drag to turn it."></canvas>
+<div id="prs" hidden><div id="psv" style="margin:14px 0"><label for="ptt" class="s">Name</label><input id="ptt" maxlength="60"><div class="r" style="margin-top:10px"><button class="go" id="psg">Save and start building</button><button id="psd">Save and adjust</button></div></div><div id="prep" aria-live="polite"></div></div></div></div></section>
 <section id="v-projects" hidden><h1>Pick something to make</h1><p>Colour it in, then build it line by line with a model that grows as you go.</p><div id="cards"></div></section>
 
 <style>
@@ -64,7 +76,7 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 </style>
 <section id="v-project" hidden>
 <div id="top"><button id="up" aria-label="All projects">‹</button><h1 id="pt"></h1><div class="seg" role="group" aria-label="View"><button id="m-design">Design</button><button id="m-build">Build it</button></div></div>
-<div id="dz"><div><canvas id="dcv" role="img" aria-label="3D woolly model. Drag to turn it."></canvas></div><div><p id="pb"></p><p id="ps" style="font-weight:700"></p><div id="ops"></div><button class="go" id="start" style="margin:6px 0 20px">Start building</button><h3>What you need</h3><ul id="pm" style="padding-left:1.2em;margin:0 0 16px"></ul><h3>Stitches to know</h3><div class="r" id="pl"></div></div></div>
+<div id="dz"><div><canvas id="dcv" role="img" aria-label="3D woolly model. Drag to turn it."></canvas></div><div><p id="pb"></p><p id="ps" style="font-weight:700"></p><div id="ops"></div><p id="pc" class="s"></p><div id="adj" hidden></div><button class="go" id="start" style="margin:6px 0 20px">Start building</button><h3>What you need</h3><ul id="pm" style="padding-left:1.2em;margin:0 0 16px"></ul><h3>Stitches to know</h3><div class="r" id="pl"></div></div></div>
 <div id="bz"><div id="pane"><canvas id="bcv" role="img" aria-label="3D model of your work so far. Drag to turn it."></canvas><div class="f"><div class="seg" role="group" aria-label="Show"><button id="w-model">Model</button><button id="w-stitch">Stitch</button></div><div class="seg" role="group" aria-label="Scope" id="scope"><button id="s-piece">This piece</button><button id="s-all">All so far</button></div><button id="w-les" hidden style="min-height:42px">Full lesson</button></div><p id="pn"></p></div>
 <div id="bcol"><div id="bar"><button id="bb">Back</button><button id="bn" class="go">Next line</button><button id="bp">Play</button><div class="seg" role="group" aria-label="Step size"><button id="g-line">By line</button><button id="g-stitch">By stitch</button></div></div>
 <div id="now"><p id="nr" aria-live="polite"></p><p id="nd"></p><p class="s" id="nx" style="margin:0"></p><p id="nn"></p><div id="strip" role="group" aria-label="Stitches in this line. Tap one to watch how it’s made."></div></div>
@@ -77,6 +89,9 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 /*LAB*/
 /*LESSONS*/
 /*PROJECTS*/
+/*PATTERN*/
+/*FORMER*/
+/*IMPORTER*/
 </script>
 <script>
 /*APP*/
