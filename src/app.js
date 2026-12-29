@@ -17,7 +17,7 @@ const jump=(i,t=0)=>{li=(i+lab.F.length)%lab.F.length;ltm=t;onStep();drawLab()};
 let scrubbing=0;
 // ---- learn ----
 let cur='slip',swg=null;const sview={yaw:-.4,pitch:.25};
-const di=(L,i)=>{const R=L.rep;if(!R)return i;const[a,n,k]=R;return i<a?i:i<a+n*k?a+(i-a)%n:a+n+(i-a-n*k)};
+const di=(L,i)=>{const R=L.rep;if(!R)return i;const[a,n,k,m=0]=R,e=a+n*k-m;return i<a?i:i<e?a+(i-a)%n:a+n+(i-e)};
 const swatch=t=>{const{V,T,part,rev,shells,ruffle,ringBase,wool,ST}=Yarn,O={mat:wool(.34,.3),hairs:4,len:3,fuzz:.42,fat:1},w=8,g=new T.Group(),bx=new T.Box3(),ps=[],pal=['#6fa8dc','#e2577a','#f2c14e'],add=(st,c)=>{if(!st.length)return;const p=part('s',st,[st.length],c,O);p.paint(pal);g.add(p.g);bx.union(p.box);ps.push(p)};
  if(t=='disc'||t=='ruffle'||t=='shell'){add(rev(t=='disc'?[6,12,18,24]:[6,12,18,24,30,36],w,w,()=>({c:V(0,0,0),T:V(0,-1,0),U:V(1,0,0)}),{flat:1}).st,t=='disc'?1:0);if(t!='disc'){const b=ringBase(V(0,0,0),36*w/6.283,V(0,1,0),0,360,-1);add(t=='shell'?shells(b,6,w*1.5,w,{spread:1.1}).st:ruffle(b,[[72,'dc']],w,w,11).st,1)}return{g,bx,ps,v:{yaw:-.3,pitch:.9,zoom:1.3}}}
  const A=[[],[],[]];let y=0;const row=(C,f,x0=0)=>{const k0=f(0),h=w*Math.max(...Array.from({length:C},(_,c)=>ST[f(c)].hh));for(let c=0;c<C;c++){const k=f(c),hh=w*ST[k].hh;A[t=='stripe'?(y>30?2:1):k==t||(k=='sl'&&t=='ch')?1:0].push({p:V((c-C/2+.5)*w+x0,y+hh/2,0),t:V(1,0,0),u:V(0,1,0),n:V(0,0,1),w,h:k=='bobble'||k=='sc'?h:hh,w0:w,h0:w,k,d:k=='bobble'?w*1.4:0})}y+=h*.97};const C=10,sc=()=>row(C,()=>'sc');

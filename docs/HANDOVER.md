@@ -23,17 +23,18 @@ A single-page crochet tutorial app. No framework, no build dependencies, no back
 | `src/app.html` | Page shell and CSS, with `/*YARN*/`-style slots that `build.py` fills |
 | `src/app.js` | Routing, lesson player, design view, build mode, saved progress |
 | `src/stitchanim.js` | `Lab`: the animation engine for stitches, plus the small 3D hook used in build mode |
-| `src/lessons.js` | The 25 lessons, captions, and US to UK conversion (`toUK`) |
+| `src/lessons.js` | The 30 lessons, captions, and US to UK conversion (`toUK`) |
 | `src/yarn3d.js` | `Yarn`: three.js stitch meshes, `loft`, `rev`, `ruffle`, `shells`, `part`, `shot` |
 | `src/projects.js` | One entry per project |
 | `src/yardage.js` | `Yardage.need(project, cm20?)`: metres of yarn per colour |
 | `src/pattern.js` | `Pattern.read(text, uk?)`: a written pattern into pieces, rounds and single stitches |
 | `src/former.js` | `Former`: stitches into a relaxed 3D shape, then the pieces put together |
 | `src/importer.js` | `Importer.make(record)`: a pasted pattern as a project with the usual interface |
-| `src/shapes.js` | The ten teaching shapes, as small projects with `shape: 'flat'` or `'3d'` |
+| `src/shapes.js` | The eleven teaching shapes, as small projects with `shape: 'flat'` or `'3d'` |
 | `src/example.txt` | The pattern behind "Try an example" |
 | `src/p_floppy.js`, `p_standing.js`, `p_manta.js` | Pattern data, text and 3D build for the larger projects |
 | `tools/sculpt/` | Node scripts that sculpt the elephants and solve their stitch counts |
+| `tools/manta_sim.js` | Simulates stuffing the manta ray's two flat panels and prints the `PUFF` table in `p_manta.js` |
 | `tests/` | Pattern checker (Node) and browser click-through (Playwright) |
 
 Routes: `#paste`, `#paste-<id>`, `#learn-<id>`, `#projects`, `#project-<id>`, `#build-<id>`.
@@ -63,7 +64,11 @@ Add an entry to `PROJECTS` that returns:
 - Stuffing pressure (`PRESS`) follows the pattern's own words: firm, plain or light, and it can fade along a piece. Stitches stiffen as they stretch (`HA`, `HB`), and slip-stitch rounds barely stretch. These values were tuned by eye against photos of finished toys, not measured on real fabric.
 - Filling isn't treated as air. `fill` makes it push back hardest where the fabric presses in, which rounds the crown of a head. `tall` makes a stitch that is squeezed narrow stand taller. `FILL` and `GIVE` set how strong each effect is.
 - Lightly stuffed leg tops fold under a sitting body, feet rest against the tummy and flatten on the ground, and ears curl where they are sewn on.
-- The elephants and manta ray don't use this solver. They were sculpted first.
+- Pieces the pattern leaves unstuffed and presses flat (ears, fins, collars) are folded into two layers by `fold`, get a rounded tip, and are slid along their own length by `sew` until the open edge meets the surface behind. A ruffle at the neck drapes over the shoulders and arms.
+- The elephants and manta ray don't use this solver. They were sculpted first, then checked against the same physics:
+  - Manta ray: flat panels sewn at the edge can't keep a sculpted thickness. `tools/manta_sim.js` stuffs the real net of stitches, and `p_manta.js` uses the result (`PUFF`): about 10 cm thick in the middle, thin at the wing tips, edges pulled in.
+  - Standing elephant: trunk rounds 5 to 10 couldn't curl with equal stitches all round. Rounds 6, 8 and 10 now have hdc on the outside of the bend, and a hidden thread is pulled along the underside.
+  - Floppy elephant: it moved by about 5% of its length, so the counts didn't change. The ears now hang from the seam.
 - `Former.assemble` places pieces by role, which comes from the heading (`ROLES` in `pattern.js`). `adj` holds the user's changes per piece: `role, up, apart, tilt`.
 - To see how a file is read: `node tests/check_import.js some-pattern.txt`. To support a new way of writing patterns, add a file to `tests/patterns` with its expected counts.
 - Only commit patterns you wrote or may redistribute.
@@ -74,7 +79,7 @@ A single crochet is taken as 6.5 times its own width in yarn. Published measurem
 
 ## Adding a lesson
 
-A lesson is a string of moves: `W` yarn over before inserting, `I` insert, `Y` yarn over and catch, `U` pull up a loop, `Tn` pull through n loops, `V` pull the new loop through the one behind it (slip stitch), `N` next stitch, `E` lift the hook clear to show the result, `X` turn the work, `L` back into the same stitch, `C` change colour, `D` long loop at the back, `R` lay a loop with the ball end over the tail, `B` take the ball end behind it, `K` lay the tail along the ring, `P` tighten the knot, `Pn` pull the ring closed to radius n, `Q` pull the ball end. Captions come from the moves; override them with `say`. `base` is `row`, `ring` or `none`. `mode` sets where the hook goes: `two`, `front2`, `front`, `back`, `post`, `bpost` or `layers`.
+A lesson is a string of moves: `W` yarn over before inserting, `I` insert (`I9` inserts at the lesson's own spot, `h9`), `Y` yarn over and catch, `U` pull up a loop, `Tn` pull through n loops, `V` pull the new loop through the one behind it (slip stitch), `N` next stitch (`N2` moves two along), `O` take the hook out of the loop, `J` draw the freed loop through and gather the bundle (popcorn), `E` lift the hook clear to show the result, `X` turn the work, `L` back into the same stitch, `C` change colour, `D` long loop at the back, `R` lay a loop with the ball end over the tail, `B` take the ball end behind it, `K` lay the tail along the ring, `P` tighten the knot, `Pn` pull the ring closed to radius n, `Q` pull the ball end. Captions come from the moves; override them with `say`. `base` is `row`, `ring` or `none`. `mode` sets where the hook goes: `two`, `front2`, `front`, `back`, `post`, `bpost` or `layers`.
 
 ## How the stitch animation works
 
@@ -85,17 +90,19 @@ A lesson is a string of moves: `W` yarn over before inserting, `I` insert, `Y` y
 - `linkP`, `postP` and `bandP` are the finished shapes: the V on top, the post, and a yarn over that has come off the hook. Each has a head that lies around the strand that locks it.
 - `bridge` and `exit` route yarn over the top edge of the work, or outside a loop it has already gone down through.
 - `ringP` draws the slip knot and magic circle: the ball end crosses over the tail, goes behind the loop, and is drawn through. For the circle, the tail is then laid along the ring so stitches go around both.
-- `tests/check_mechanics.js` checks the physics. At every pull-through, both legs of the new loop must pass through each loop that came off the hook. It also reports any strand that passes through yarn, hook or fabric while moving. 58 moves are still flagged, mostly brief brushes in the post stitches, puff, bobble, cluster and shell, where many strands are packed together.
+- `tests/check_mechanics.js` checks the physics. At every pull-through, both legs of the new loop must pass through each loop that came off the hook. It also reports any strand that passes through yarn, hook or fabric while moving. 80 moves are still flagged, mostly brief brushes in the post stitches, puff, popcorn, bobble, cluster and shell, where many strands are packed together. One loop is a known miss: in the picot's first chain, only one leg counts as passing through.
 
 - While the hook is in the work, `moment` squashes the current row, the way fabric tips towards the hook. Without that, the loops on the hook have to stretch far too long.
 
 ## Checking the animations by eye
 
+`rep: [start, length, times, missing]` in a lesson folds repeated moves in the step list. `missing` is how many moves the last pass leaves out.
+
 The mechanical check can't tell whether a lesson teaches the right thing. The lessons were also reviewed as numbered frames by fresh reviewers (AI agents) who weren't told what each one was, and compared with published step-by-step photos. That found faults the code check missed, such as a post stitch that split the post. Do the same after any change to the engine.
 
 ## Shapes
 
-Circle, ruffle, ball, cone and tube are ordinary pattern text run through the importer. Oval, triangle, half circle and the two bent tubes place their own stitches (`solid`), because the solver can't work out rows that stop part way.
+Circle, ruffle, ball, cone and tube are ordinary pattern text run through the importer. Oval, triangle, half circle, granny square and the two bent tubes place their own stitches (`solid`), because the solver can't work out rows that stop part way.
 
 ## State and saving
 
