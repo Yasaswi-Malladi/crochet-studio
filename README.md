@@ -30,7 +30,7 @@ Paste a pattern, abbreviations and all. The app reads every round, checks that t
 
 ![Pasting a bunny pattern and getting a 3D bunny in a pink ruffled collar](docs/paste.png)
 
-If a line doesn't add up or isn't clear, the app says so and tells you what it assumed. Here's a mistake I added on purpose:
+If a line doesn't add up or isn't clear, the app says so and tells you what it assumed. Here's an example with a deliberate mistake in it:
 
 <img src="docs/flag.png" width="575" alt="The report says that round 28 makes 25 stitches, but the line says 24">
 
