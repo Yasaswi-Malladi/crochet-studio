@@ -26,6 +26,7 @@ A single-page crochet tutorial app. No framework, no build dependencies, no back
 | `src/lessons.js` | The 20 lessons, captions, and US to UK conversion (`toUK`) |
 | `src/yarn3d.js` | `Yarn`: three.js stitch meshes, `loft`, `rev`, `ruffle`, `shells`, `part`, `shot` |
 | `src/projects.js` | One entry per project |
+| `src/yardage.js` | `Yardage.need(project, cm20?)`: metres of yarn per colour |
 | `src/pattern.js` | `Pattern.read(text, uk?)`: a written pattern into pieces, rounds and single stitches |
 | `src/former.js` | `Former`: stitches into a relaxed 3D shape, then the pieces put together |
 | `src/importer.js` | `Importer.make(record)`: a pasted pattern as a project with the usual interface |
@@ -48,6 +49,7 @@ Add an entry to `PROJECTS` that returns:
 - `sw, pal, opts, slides, OPT, variant()`: colours and options. `variant()` rebuilds `PT` after an option changes
 - `steps()`: assembly steps as `[title, text, visible(name), highlighted(name), [yaw, pitch], lessonId?]`
 - `view, pv`: overall and per-piece camera angles. A `pv` entry can be a function of the line
+- `yarn`: `{type, ball, w}` for the estimator: yarn name, metres in a typical ball, and stitch width in mm (a number or a function of the piece). Optional: `base` (what a plain increase is made of), `times(kind, line)` for pieces made several times, `extra()` for joining and edging as `[colour slot, single crochets]`, `slot(kind, line)` when the colour can't be found from `yarnOf`
 - Optional: `joins`, `base`, `faceAt`, `late`, `fit`, `pz`. Copy how the elephants and manta use them
 
 ## Pasted patterns
@@ -63,6 +65,10 @@ Add an entry to `PROJECTS` that returns:
 - `Former.assemble` places pieces by role, which comes from the heading (`ROLES` in `pattern.js`). `adj` holds the user's changes per piece: `role, up, apart, tilt`.
 - To see how a file is read: `node tests/check_import.js some-pattern.txt`. To support a new way of writing patterns, add a file to `tests/patterns` with its expected counts.
 - Only commit patterns you wrote or may redistribute.
+
+## Yarn estimates
+
+A single crochet is taken as 6.5 times its own width in yarn. Published measurements range from about 6 to 7. Other stitches are multiples of that: slip stitch and chain 0.57, hdc 1.48, dc 2.02, following a test of three yarns by Megan Booth (tomrocksmaths.com). Decreases (1.45), bobbles, puffs, loops and trebles are unmeasured estimates. Each piece adds half a metre for ends, and the shopping list adds 15%. If someone measures 20 of their own stitches, everything scales to that.
 
 ## Adding a lesson
 
@@ -94,4 +100,4 @@ A lesson is a string of moves: `W` yarn over before inserting, `I` insert, `Y` y
 
 ## Ideas not started
 
-- More projects, a print view, and a yarn calculator based on the user's own gauge.
+- More projects and a print view.

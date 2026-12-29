@@ -44,9 +44,17 @@ It reads US and UK terms, X/V/A shorthand, and the pattern's own abbreviation li
 
 ## Make it your own
 
-The app comes with four projects: a scalloped coaster, a floppy elephant, a standing elephant and a manta ray pillow. Each one has its own colours, edgings and details. The instructions change to match.
+The app comes with four projects: a scalloped coaster, a floppy elephant, a standing elephant and a manta ray pillow. Each one has its own colours, edgings and details, and the manta ray comes in two sizes. The instructions change to match.
 
 ![Four variations: a plum manta ray with a ruffled edge, a lavender elephant with frilly ears, a blue elephant with a ruffle collar, and a ruffled coaster](docs/options.png)
+
+## Know how much yarn to buy
+
+Every project, including the ones you paste in, counts its own stitches and works out the metres and balls for each colour. Change the size, edging or colours and the list updates.
+
+![The manta ray pillow with its yarn list: 250 m of blue, 230 m of white, 4 balls in all](docs/yarn.png)
+
+Type in the metres on your yarn's label to get the right number of balls. For a closer figure, crochet 20 stitches, undo them, and enter how much yarn they took.
 
 ## On your phone
 
@@ -82,6 +90,7 @@ To host it on GitHub Pages, go to **Settings > Pages** and deploy from the `main
 
 ```
 node tests/check_patterns.js        # every written line of every variation
+node tests/check_yarn.js            # yarn estimates for every option
 node tests/check_import.js          # nine ways of writing a pattern, a round trip of the app's own instructions, and junk input
 node tests/check_mechanics.js       # every loop is really pulled through, and strands don't cut through each other
 python3 tests/click_through.py      # every project and lesson in a real browser
@@ -89,7 +98,7 @@ python3 tests/click_through.py      # every project and lesson in a real browser
 
 ## Good to know
 
-- Stitch counts are calculated and checked in code. The app's own patterns haven't been test-crocheted yet, and the yarn amounts are estimates.
+- Stitch counts are calculated and checked in code. The app's own patterns haven't been test-crocheted yet, and the yarn amounts are estimates. How tightly you crochet can change them by 15% or more.
 - Pasted patterns stay in your browser. Check a pattern's terms before you share it.
 
 The idea, design direction and feedback are mine. The code was written with Claude, Anthropic's AI assistant.
