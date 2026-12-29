@@ -146,7 +146,7 @@ const read=(src,ukSet)=>{const L=splitLines(src),all=L.join('\n'),low=all.toLowe
    if(made(o)>700){o=even(pv&&pv<=700?pv:0,700);why='That’s more stitches than I can draw in one line, so I stopped at 700.'}
    r.ops=o;r.n=made(o);r.stated=st;r.why=why;if(why)out.flags++;prev=r.n;out.rounds++;r.show=uncount(raw).replace(/\s+/g,' ').trim()});
   if(p.R.some(r=>/\bturn\b/i.test(r.text)))p.rows=p.rows||1;if(p.rows&&!p.R.some(r=>/\bturn\b/i.test(r.text))&&(p.start&&p.start.ring))p.rows=0;
-  const tl=(p.tail.concat(p.R.flatMap(r=>r.after))).join(' ').toLowerCase();p.flatEnd=/fold[^.]*flat|flatten|press[^.]*flat|closed? flat|both layers/.test(tl)?1:0;p.stuffed=/(do not|don't|don’t|no need to|not) stuff|without stuffing|no stuffing|unstuffed/.test(tl)?0:/stuff/.test(tl)?1:null;
+  const tl=(p.tail.concat(p.R.flatMap(r=>r.after))).join(' ').toLowerCase();p.flatEnd=/fold[^.]*flat|flatten|press[^.]*flat|closed? flat|both layers/.test(tl)?1:0;p.stuffText=(tl.match(/[^.;]*stuff[^.;]*/g)||[]).join('. ');p.stuffed=/(do not|don't|don’t|no need to|not) stuff|without stuffing|no stuffing|unstuffed/.test(tl)?0:/stuff/.test(tl)?1:null;
   p.t=pretty(single(p.name));if(p.count==1&&!/s$/.test(p.t))p.t=pretty(p.name)}
  {let t=0;for(const p of pcs){const k=p.R.findIndex(r=>(t+=r.n*p.count)>16000);if(k>=0){p.R.length=k;out.warn.push(`This is a very large pattern, so ${p.name} is only shown up to round ${k}.`)}}}
  out.pieces=pcs.filter(p=>p.R.length);

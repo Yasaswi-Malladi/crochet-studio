@@ -56,7 +56,10 @@ Add an entry to `PROJECTS` that returns:
 - The stated total decides when the text is unclear. If the stitches don't reach it, they are spaced evenly and `r.why` says so. Nothing is guessed silently, and the report lists every `why`.
 - An abbreviation list in the pattern (`W: 3 single crochet in one stitch`) is read by `legend` and used for that pattern.
 - Pieces with no colour borrow one from the pattern and set `colGuess`.
-- `Former.solve` gets a first shape from the stitch counts (an inflated profile), then relaxes the whole net of stitches, so bunched decreases make a toe. Oval starts, flat discs, soles worked in back loops and ruffles are handled there.
+- `Former.solve` gets a first shape from the stitch counts (an inflated profile), then relaxes the whole net of stitches, so bunched decreases make a toe. Oval starts, flat discs, flattened ears and ruffles are handled there.
+- Stuffing pressure (`PRESS`) follows the pattern's own words: firm, plain or light, and it can fade along a piece. Stitches stiffen as they stretch (`HA`, `HB`), and slip-stitch rounds barely stretch. These values were tuned by eye against photos of finished toys, not measured on real fabric.
+- Lightly stuffed leg tops fold under a sitting body, feet rest against the tummy and flatten on the ground, and ears curl where they are sewn on.
+- The elephants and manta ray don't use this solver. They were sculpted first.
 - `Former.assemble` places pieces by role, which comes from the heading (`ROLES` in `pattern.js`). `adj` holds the user's changes per piece: `role, up, apart, tilt`.
 - To see how a file is read: `node tests/check_import.js some-pattern.txt`. To support a new way of writing patterns, add a file to `tests/patterns` with its expected counts.
 - Only commit patterns you wrote or may redistribute.
