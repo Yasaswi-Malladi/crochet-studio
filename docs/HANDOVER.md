@@ -15,7 +15,7 @@ A private copy is hosted as a Claude artifact: https://claude.ai/artifact/LaR2fp
 - Joins must look smooth (limbs grown from or crocheted into the body, not stuck on), and proportions must look nice.
 - Build it mode: instructions on one side, the work in progress on the other, growing **line by line**. Line by line matters most.
 - Any stitch can be watched being made from inside a project.
-- Clean illustrated animation for the stitches, with smooth curves, no sharp corners, and crossings that clearly show which strand is on top. A 3D-rendered yarn simulation and a flat hand-layered version were both rejected.
+- Simple vector animation for the stitches that shows how each one is really made. Smooth curves, clear crossings, correct mechanics. A 3D-rendered yarn simulation, a flat hand-layered version and a shaded version with a simplified slip knot were all rejected.
 - It should feel like one cohesive tutorial app, with every project inside it.
 
 ## Files
@@ -50,16 +50,18 @@ Add an entry to `PROJECTS` that returns:
 
 ## Adding a lesson
 
-A lesson is a string of moves: `W` yarn over before inserting, `I` insert, `Y` yarn over and catch, `U` pull up a loop, `Tn` pull through n loops, `X` pull through stitch and loop, `N` next stitch, `L` back into the same stitch, `C` change colour, `D` long loop at the back, `R` lay a ring, `Pn` pull the ring closed to radius n. Captions come from the moves; override them with `say`. `base` is `row`, `ring` or `none`. `mode` sets where the hook goes: `two`, `front2`, `back`, `post` or `layers`.
+A lesson is a string of moves: `W` yarn over before inserting, `I` insert, `Y` yarn over and catch, `U` pull up a loop, `Tn` pull through n loops, `V` pull the new loop through the one behind it (slip stitch), `N` next stitch, `L` back into the same stitch, `C` change colour, `D` long loop at the back, `R` lay a loop with the ball end over the tail, `B` take the ball end behind it, `K` lay the tail along the ring, `P` tighten the knot, `Pn` pull the ring closed to radius n, `Q` pull the ball end. Captions come from the moves; override them with `say`. `base` is `row`, `ring` or `none`. `mode` sets where the hook goes: `two`, `front2`, `back`, `post` or `layers`.
 
 ## How the stitch animation works
 
 - The yarn is one continuous list of control points in 3D (x right, y up, z towards the viewer, 1 unit = 1 stitch width). A uniform B-spline smooths it, so there are no corners.
 - `compile` runs the moves and stores a snapshot before and after each one. Every loop, wrap and finished stitch is an element with exactly 11 control points, so any shape can turn smoothly into any other. `moment(lesson, move, t)` returns the points for one instant.
-- `draw` projects the strand from slightly above, cuts it into short lengths, sorts yarn and hook lengths by z, and paints each with an outline, two tones and a highlight. Over and under come from real depth, never from drawing order.
-- The strand being worked is paler. It settles to the normal colour once the move is done.
-- `bias` pushes the hook in front of or behind the fabric while it is inserted.
-- New yarn must lift off the resting strand. `tests/check_animation.js` fails if any part of the strand jumps between frames.
+- `draw` projects the strand from slightly above, cuts it into short lengths, sorts yarn and hook lengths by z, and paints them as flat vector shapes. Each length first erases a thin gap around itself, so crossings look like a knot diagram.
+- Colours carry meaning: orange is the strand being moved, blue is on the hook, pale blue is finished, pink is the row below. In the colour-change lesson the two yarn colours are used instead.
+- `linkP`, `postP` and `bandP` are the finished shapes: the V on top, the post, and a yarn over that has come off the hook. Each has a head that lies around the strand that locks it.
+- `bridge` and `exit` route yarn over the top edge of the work, or outside a loop it has already gone down through.
+- `ringP` draws the slip knot and magic circle: the ball end crosses over the tail, goes behind the loop, and is drawn through. For the circle, the tail is then laid along the ring so stitches go around both.
+- `tests/check_mechanics.js` checks the physics. At every pull-through, both legs of the new loop must pass through each loop that came off the hook. It also reports any strand that passes through yarn, hook or fabric while moving. 21 moves are still flagged, mostly brief brushes in puff, bobble, shell and ruffle, where many strands are packed together.
 
 ## State and saving
 

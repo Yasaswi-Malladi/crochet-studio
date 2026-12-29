@@ -26,8 +26,8 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 <main>
 <style>
 .ln{display:grid;gap:0 32px;grid-template-columns:minmax(0,1fr)}#stage{background:var(--stage);border-radius:22px;overflow:hidden;position:relative}#lcv{max-height:58vh;object-fit:contain}
-#cap{font:500 20px/1.35 Fredoka,sans-serif;margin:14px 0 10px;min-height:2.7em}#loops{position:absolute;left:14px;top:12px;background:var(--bg);border-radius:14px;padding:4px 12px;font-weight:700;font-size:14px}
-#steps{list-style:none;margin:14px 0 0;padding:0}#steps button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;font-weight:400;font-size:16px;line-height:1.4;padding:8px 10px;background:none;min-height:40px}#steps button[aria-current=true]{background:var(--sun);color:#2a2144}#steps i{font:600 15px/1.5 Fredoka,sans-serif;font-style:normal;flex:0 0 1.4em}
+#cap{font:500 20px/1.35 Fredoka,sans-serif;margin:14px 0 10px;min-height:2.7em}#loops{position:absolute;right:14px;bottom:12px;background:var(--bg);border-radius:14px;padding:4px 12px;font-weight:700;font-size:14px}
+#steps{list-style:none;margin:14px 0 0;padding:0}#steps button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;font-weight:400;font-size:16px;line-height:1.4;padding:8px 10px;background:none;min-height:40px}#steps button[aria-current=true]{background:var(--sun);color:#2a2144}#steps i{font:600 15px/1.5 Fredoka,sans-serif;font-style:normal}#steps button{align-items:center}#steps canvas{flex:0 0 96px;width:96px;height:69px;background:var(--stage);border-radius:10px;color:var(--ink)}#lcv{color:var(--ink)}#key b{color:var(--k)}
 #toc h3{margin:14px 0 6px;font-size:16px;color:var(--soft)}#toc .c{display:flex;flex-direction:column;gap:2px}#toc .c button{border:0;text-align:left;border-radius:12px;font-weight:700;min-height:42px;background:none;display:flex;justify-content:space-between;align-items:center;gap:8px}#toc .c button[aria-current=true]{background:var(--ink);color:var(--bg)}
 #pickl{display:none}.info{display:grid;gap:20px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:26px;border-top:1px solid var(--line);padding-top:20px}#sw{background:var(--pale);border-radius:18px}
 @media(min-width:900px){.ln{grid-template-columns:240px minmax(0,1fr)}.play{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:0 26px;align-items:start}#steps{margin-top:0}}
@@ -40,7 +40,7 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 <p id="cap" aria-live="polite"></p>
 <div class="r"><button id="lb" aria-label="Previous step">Back</button><button id="lp" class="go" style="min-width:92px">Pause</button><button id="lf" aria-label="Next step">Next</button><div class="seg" role="group" aria-label="Speed"><button id="sp-1">Slow</button><button id="sp-2">Normal</button><button id="sp-3">Fast</button></div></div>
 <label for="scr" class="s" style="display:block;margin-top:8px">Scrub through the stitch</label><input type="range" id="scr" min="0" max="1000" value="0"></div>
-<ol id="steps"></ol></div>
+<div><p id="key" class="s"><b style="--k:light-dark(#c24a12,#ff9a5c)">Orange</b> is the yarn you’re moving now. <b style="--k:light-dark(#2262bd,#8fbcff)">Blue</b> is on the hook, and pale blue is finished.</p><ol id="steps"></ol></div></div>
 <div class="info"><div><h3>Names</h3><p id="ln"></p><h3>Tip</h3><p id="lg"></p></div><div id="swb"><h3>What it makes</h3><canvas id="sw" role="img" aria-label="3D swatch of the finished fabric. Drag to turn it."></canvas></div><div><h3>Used in</h3><div class="r" id="lu"></div><div class="r" style="margin-top:20px"><button id="ld"></button><button id="lx" class="go">Next lesson</button></div></div></div>
 </div></div></section>
 

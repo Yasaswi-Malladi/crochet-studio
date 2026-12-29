@@ -10,7 +10,7 @@ A crochet tutorial app that runs in the browser. Learn a stitch by watching an a
 
 ## What it does
 
-- **20 animated stitch lessons**, from the slip knot and magic circle to bobbles, ruffles and colour changes, with captions, a count of the loops on the hook, speed control and a scrubber.
+- **20 animated stitch lessons**, from the slip knot and magic circle to bobbles, ruffles and colour changes, with a still diagram for every step, a count of the loops on the hook, speed control and a scrubber.
 - **Four projects:** a scalloped coaster, a floppy elephant, a standing elephant and a manta ray pillow. Each has its own colours, edgings and details to choose from.
 - **Build it mode:** written instructions beside a 3D model, stepping by line or by single stitch. Tap any stitch symbol to see how it's made.
 - US and UK stitch names, a left-handed view, dark mode, and phone and desktop layouts.
@@ -39,7 +39,7 @@ To host it on GitHub Pages, go to **Settings > Pages** and deploy from the `main
 
 ```
 node tests/check_patterns.js        # every written line of every variation
-node tests/check_animation.js       # no sudden jumps in any stitch animation
+node tests/check_mechanics.js       # every loop is really pulled through, and strands don't cut through each other
 python3 tests/click_through.py      # every project and lesson in a real browser
 ```
 
