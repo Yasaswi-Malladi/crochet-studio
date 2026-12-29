@@ -1,23 +1,70 @@
 # Crochet Studio
 
-A crochet tutorial app that runs in the browser. Learn a stitch by watching an animated hook and yarn, then build a whole project line by line beside a 3D model that grows as you go. Paste in a written pattern and it becomes a 3D model too.
+A crochet tutorial app that runs in the browser. Watch an animated hook and yarn make each stitch, then build a whole toy line by line beside a 3D model that grows as you go. You can also paste in a written pattern and get a 3D model of it.
 
-![Building the floppy elephant line by line](docs/build.png)
+![A panda, a manta ray pillow, a floppy elephant and a standing elephant, each shown as a 3D model made of individual stitches](docs/hero.png)
 
-| Learn a stitch | Pick a project |
-| --- | --- |
-| ![Double crochet lesson](docs/learn.png) | ![The four projects](docs/projects.png) |
+Every model is made of its pattern's real stitches: one piece of 3D yarn for each stitch you would crochet.
 
-![A model built from a pasted pattern](docs/paste.png)
+## Build it line by line
 
-## What it does
+The instructions sit on one side and your work in progress on the other. Step by round or by single stitch, and the line you're on shows in coral.
 
-- **20 animated stitch lessons**, from the slip knot and magic circle to bobbles, ruffles and colour changes, with a still diagram for every step, a count of the loops on the hook, speed control and a scrubber.
-- **Four projects:** a scalloped coaster, a floppy elephant, a standing elephant and a manta ray pillow. Each has its own colours, edgings and details to choose from.
-- **Paste a pattern:** paste a written pattern, abbreviations and all. The app reads every round, checks the stitch counts, flags lines it isn't sure about and builds the 3D model. The result works like any other project.
-- **Build it mode:** written instructions beside a 3D model, stepping by line or by single stitch. Tap any stitch symbol to see how it's made.
-- US and UK stitch names, a left-handed view, dark mode, and phone and desktop layouts.
-- Progress is saved in the browser.
+![The floppy elephant growing round by round beside its written instructions](docs/build.gif)
+
+Not sure how a stitch works? Tap its symbol and the model switches to an animation of that stitch.
+
+## Learn the stitches
+
+There are 20 animated lessons, from the slip knot and magic circle to bobbles, ruffles and colour changes. The yarn is drawn as one continuous strand, so you can see what passes over and under at every crossing.
+
+| Double crochet | The lesson page |
+| :---: | :---: |
+| <img src="docs/stitch.gif" width="380" alt="Animation of a hook working a double crochet"> | <img src="docs/learn.png" width="460" alt="The double crochet lesson, with a diagram for every step"> |
+
+Each lesson has a diagram for every step, a count of the loops on the hook, speed control and a scrubber.
+
+## Turn a written pattern into a model
+
+Paste a pattern, abbreviations and all. The app reads every round, checks that the stitch counts add up, works out the shape and puts the pieces together.
+
+![Pasting a bunny pattern and getting a 3D bunny in a pink ruffled collar](docs/paste.png)
+
+If a line doesn't add up or isn't clear, the app says so and tells you what it assumed. Here's a mistake I added on purpose:
+
+<img src="docs/flag.png" width="575" alt="The report says that round 28 makes 25 stitches, but the line says 24">
+
+This is the test I cared about most: a panda I'm working on, built from nothing but the pasted text of its pattern.
+
+<img src="docs/panda.gif" width="360" alt="The panda being built round by round, from the feet up">
+
+It reads US and UK terms, X/V/A shorthand, and the pattern's own abbreviation list. It's made for amigurumi and simple flat pieces, so lace, garments and picture-only charts won't work. Patterns don't always say where a piece goes, so there are controls to move pieces.
+
+*Panda design: [amigurumi.badoomobile.net](https://amigurumi.badoomobile.net/amigurumi-panda-free-crochet-pattern/). That pattern can't be redistributed, so it isn't in this repo.*
+
+## Make it your own
+
+The app comes with four projects: a scalloped coaster, a floppy elephant, a standing elephant and a manta ray pillow. Each one has its own colours, edgings and details. The instructions change to match.
+
+![Four variations: a plum manta ray with a ruffled edge, a lavender elephant with frilly ears, a blue elephant with a ruffle collar, and a ruffled coaster](docs/options.png)
+
+## On your phone
+
+It works on phones and desktops, with dark mode, a left-handed view, and US or UK stitch names. Your progress is saved in the browser.
+
+![Phone screens: a lesson, choosing colours, building the manta ray, and the coaster in dark mode](docs/phone.png)
+
+## How it works
+
+![An elephant as a smooth sculpture, then sliced into rounds, then rebuilt in stitches](docs/design.png)
+
+- **The elephants started as smooth 3D shapes.** The scripts in `tools/sculpt` blend simple solids with signed distance functions, slice the result one crochet round apart, and pick the nearest stitch counts that can really be worked.
+- **Patterns are data.** Each project lists the stitch count of every line. The instructions, stitch symbols and 3D model all come from those lists, so they can't drift apart.
+- **Pasted patterns are read, then relaxed into shape.** `src/pattern.js` turns the text into single stitches. `src/former.js` ties each stitch to its neighbours and to the stitches it was worked into, lets springs and stuffing pressure settle the shape, then places the pieces by name.
+- **The 3D models** place every stitch as an instanced mesh with three.js. Ruffle height is solved from the number of stitches in the edge.
+- **Lessons are lists of moves.** Double crochet is `W I Y U Y T2 Y T2 N`: yarn over, insert, yarn over, pull up, and so on. `src/stitchanim.js` turns those moves into one continuous strand, smooths it with a B-spline and draws it in short lengths sorted by depth, so a new stitch needs no artwork.
+
+There's more detail in [docs/HANDOVER.md](docs/HANDOVER.md).
 
 ## Run it
 
@@ -31,27 +78,18 @@ python3 build.py
 
 To host it on GitHub Pages, go to **Settings > Pages** and deploy from the `main` branch, root folder.
 
-## How it works
-
-- **Patterns are data.** Each project lists the stitch count of every line. The instructions, stitch symbols and 3D model all come from those lists, so they can't drift apart.
-- **The elephants started as smooth 3D shapes.** The scripts in `tools/sculpt` blend simple solids with signed distance functions, slice the result one crochet round apart, and pick the nearest stitch counts that can really be worked.
-- **The 3D models** place every stitch as an instanced mesh with three.js. Ruffle height is solved from the number of stitches in the edge.
-- **Pasted patterns are read, then relaxed into shape.** `src/pattern.js` turns the text into single stitches. It knows US, UK and X/V/A notation, and reads the pattern's own abbreviation list. `src/former.js` ties each stitch to its neighbours and to the stitches it was worked into, lets springs and stuffing pressure settle the shape, then places the pieces by name.
-- **Lessons are lists of moves.** Double crochet is `W I Y U Y T2 Y T2 N`: yarn over, insert, yarn over, pull up, and so on. `src/stitchanim.js` turns those moves into one continuous strand of yarn, smooths it with a B-spline and draws it in short lengths sorted by depth. Every crossing shows which strand is really on top, and a new stitch needs no artwork.
-
 ## Tests
 
 ```
 node tests/check_patterns.js        # every written line of every variation
-node tests/check_import.js         # nine ways of writing a pattern, a round trip of the app's own instructions, and junk input
+node tests/check_import.js          # nine ways of writing a pattern, a round trip of the app's own instructions, and junk input
 node tests/check_mechanics.js       # every loop is really pulled through, and strands don't cut through each other
 python3 tests/click_through.py      # every project and lesson in a real browser
 ```
 
 ## Good to know
 
-The importer is made for amigurumi and simple flat pieces. It won't make sense of lace, garments or picture-only charts, and patterns often don't say where a piece goes, so there are controls to move pieces. Pasted patterns stay in your browser. Check a pattern's terms before you share it.
-
-Stitch counts are calculated and checked in code. Nobody has crocheted these patterns yet, and the yarn amounts are estimates.
+- Stitch counts are calculated and checked in code. The app's own patterns haven't been test-crocheted yet, and the yarn amounts are estimates.
+- Pasted patterns stay in your browser. Check a pattern's terms before you share it.
 
 The idea, design direction and feedback are mine. The code was written with Claude, Anthropic's AI assistant.
