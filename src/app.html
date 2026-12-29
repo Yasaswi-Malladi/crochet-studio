@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crochet studio</title>
+<meta name="description" content="A crochet tutorial app with two sides. Learn has 20 illustrated, animated lessons where a hook and yarn make each stitch step by step, from slip knot and magic circle to bobbles, ruffles and joining pieces. Projects lets you recolour a pattern, then build it line by line or stitch by stitch, with instructions beside a woolly 3D model that grows.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191428);--ink:light-dark(#2a2144,#f3eefe);--soft:light-dark(#5f5680,#beb4dc);--stage:light-dark(#e4dbfb,#392c63);--pale:light-dark(#f5f1fe,#241c3b);--line:light-dark(#ddd4f3,#43376b);--hot:light-dark(#cf2f64,#ff86a9);--on:light-dark(#fff,#2b0a18);--sun:#ffd05c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0 0 .35em}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:25px}h3{font-size:19px;font-weight:500}
+p{margin:0 0 .7em;max-width:64ch}canvas{display:block;width:100%;height:auto}
+button{font:700 15px/1.2 "Nunito Sans",system-ui,sans-serif;min-height:44px;padding:8px 15px;border-radius:22px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.go{background:var(--hot);color:var(--on);border-color:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--hot)}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}.scroll>*{flex:none}.s{color:var(--soft);font-size:15px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:22px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:40px;padding:6px 13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(16px,3vw);border-bottom:1px solid var(--line)}header b{font:600 22px/1 Fredoka,sans-serif;margin-right:auto}
+main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
+@media(max-width:560px){header{padding-block:8px;gap:8px 6px}header b{font-size:18px}header button{font-size:13px;min-height:40px;padding:6px 10px}header .nav{order:9;flex:1 0 100%}.nav button{flex:1;font-size:15px}main{padding-top:14px}#top{gap:8px}#top h1{flex:1;font-size:23px}#top .seg button{padding:6px 10px;font-size:14px}}
+</style>
+<header><b>Crochet studio</b><div class="seg nav" role="group" aria-label="Section"><button id="n-learn">Learn</button><button id="n-projects">Projects</button></div><div class="seg" role="group" aria-label="Stitch names"><button id="t-us">US</button><button id="t-uk">UK</button></div><button id="lefty" aria-pressed="false">Left-handed</button></header>
+<main>
+<style>
+.ln{display:grid;gap:0 32px;grid-template-columns:minmax(0,1fr)}#stage{background:var(--stage);border-radius:22px;overflow:hidden;position:relative}#lcv{max-height:58vh;object-fit:contain}
+#cap{font:500 20px/1.35 Fredoka,sans-serif;margin:14px 0 10px;min-height:2.7em}#loops{position:absolute;left:14px;top:12px;background:var(--bg);border-radius:14px;padding:4px 12px;font-weight:700;font-size:14px}
+#steps{list-style:none;margin:14px 0 0;padding:0}#steps button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;font-weight:400;font-size:16px;line-height:1.4;padding:8px 10px;background:none;min-height:40px}#steps button[aria-current=true]{background:var(--sun);color:#2a2144}#steps i{font:600 15px/1.5 Fredoka,sans-serif;font-style:normal;flex:0 0 1.4em}
+#toc h3{margin:14px 0 6px;font-size:16px;color:var(--soft)}#toc .c{display:flex;flex-direction:column;gap:2px}#toc .c button{border:0;text-align:left;border-radius:12px;font-weight:700;min-height:42px;background:none;display:flex;justify-content:space-between;align-items:center;gap:8px}#toc .c button[aria-current=true]{background:var(--ink);color:var(--bg)}
+#pickl{display:none}.info{display:grid;gap:20px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:26px;border-top:1px solid var(--line);padding-top:20px}#sw{background:var(--pale);border-radius:18px}
+@media(min-width:900px){.ln{grid-template-columns:240px minmax(0,1fr)}.play{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:0 26px;align-items:start}#steps{margin-top:0}}
+@media(max-width:899px){#toc{display:none}#pickl{display:flex}}
+</style>
+<section id="v-learn" hidden><div class="ln"><nav id="toc" aria-label="Lessons"></nav><div>
+<div class="scroll" id="pickl" role="group" aria-label="Lessons"></div>
+<h1 id="lt"></h1><p id="lw"></p>
+<div class="play"><div><div id="stage"><canvas id="lcv" role="img" aria-label="Animation of a hook and yarn making the stitch"></canvas><span id="loops"></span></div>
+<p id="cap" aria-live="polite"></p>
+<div class="r"><button id="lb" aria-label="Previous step">Back</button><button id="lp" class="go" style="min-width:92px">Pause</button><button id="lf" aria-label="Next step">Next</button><div class="seg" role="group" aria-label="Speed"><button id="sp-1">Slow</button><button id="sp-2">Normal</button><button id="sp-3">Fast</button></div></div>
+<label for="scr" class="s" style="display:block;margin-top:8px">Scrub through the stitch</label><input type="range" id="scr" min="0" max="1000" value="0"></div>
+<ol id="steps"></ol></div>
+<div class="info"><div><h3>Names</h3><p id="ln"></p><h3>Tip</h3><p id="lg"></p></div><div id="swb"><h3>What it makes</h3><canvas id="sw" role="img" aria-label="3D swatch of the finished fabric. Drag to turn it."></canvas></div><div><h3>Used in</h3><div class="r" id="lu"></div><div class="r" style="margin-top:20px"><button id="ld"></button><button id="lx" class="go">Next lesson</button></div></div></div>
+</div></div></section>
+
+<style>
+#cards{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}#cards article{background:var(--pale);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}#cards canvas{background:var(--stage)}#cards .b{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1;gap:4px}#cards .r{margin-top:auto;padding-top:8px}
+</style>
+<section id="v-projects" hidden><h1>Pick something to make</h1><p>Colour it in, then build it line by line with a model that grows as you go.</p><div id="cards"></div></section>
+
+<style>
+#top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px}#top h1{margin:0;font-size:clamp(26px,4vw,34px)}#top .seg{margin-left:auto}
+#dz{display:grid;gap:22px 34px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){#dz{grid-template-columns:3fr 2fr}}#dcv{background:var(--stage);border-radius:22px}
+.sw{width:44px;padding:0;border:4px solid var(--bg)}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink);border-color:var(--bg)}#ops .r{margin-bottom:10px}#ops b.k{flex:0 0 88px}
+#bz{display:grid;gap:0 26px;grid-template-columns:minmax(0,1fr)}#pane{background:var(--stage);border-radius:22px;position:relative;overflow:hidden}#pane .f{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}#pane .f>*{pointer-events:auto}#pane .seg{background:var(--bg)}#pane .seg button{min-height:38px;font-size:14px}
+#pn{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);font-weight:700;font-size:14px;margin:0;background:var(--bg);border-radius:14px;padding:4px 12px}
+#now{background:var(--pale);border-radius:18px;padding:16px 18px;margin:12px 0}#nr{font:600 24px/1.15 Fredoka,sans-serif;margin:0 0 6px}#nd{font-size:18px;margin:0 0 6px;white-space:pre-line}#nn{margin:6px 0 0;color:var(--hot);font-weight:700}
+#strip{display:flex;flex-wrap:wrap;gap:2px;margin-top:10px}#strip button{padding:0;min-height:30px;width:26px;height:32px;border:0;border-radius:7px;background:none;color:var(--ink)}#strip button.dn{background:var(--line)}#strip button.at{background:var(--sun);color:#2a2144}#strip svg{width:20px;height:22px;display:block;margin:auto}
+#lines{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}#lines button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400;padding:9px 6px;line-height:1.4}#lines button b{flex:0 0 2.2em}#lines button[aria-current=true]{background:var(--sun);color:#2a2144}#lines .dn{color:var(--soft)}
+#bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}#bar .go{flex:1 1 130px}
+@media(min-width:860px){#bz{grid-template-columns:minmax(300px,5fr) 7fr}#pane{order:2;position:sticky;top:12px;align-self:start}#lines{max-height:44vh;overflow-y:auto}}
+@media(max-width:859px){#pane{position:sticky;top:0;z-index:2;border-radius:0 0 22px 22px;margin:0 -16px}#bcol{padding-top:4px}}
+</style>
+<section id="v-project" hidden>
+<div id="top"><button id="up" aria-label="All projects">‹</button><h1 id="pt"></h1><div class="seg" role="group" aria-label="View"><button id="m-design">Design</button><button id="m-build">Build it</button></div></div>
+<div id="dz"><div><canvas id="dcv" role="img" aria-label="3D woolly model. Drag to turn it."></canvas></div><div><p id="pb"></p><p id="ps" style="font-weight:700"></p><div id="ops"></div><button class="go" id="start" style="margin:6px 0 20px">Start building</button><h3>What you need</h3><ul id="pm" style="padding-left:1.2em;margin:0 0 16px"></ul><h3>Stitches to know</h3><div class="r" id="pl"></div></div></div>
+<div id="bz"><div id="pane"><canvas id="bcv" role="img" aria-label="3D model of your work so far. Drag to turn it."></canvas><div class="f"><div class="seg" role="group" aria-label="Show"><button id="w-model">Model</button><button id="w-stitch">Stitch</button></div><div class="seg" role="group" aria-label="Scope" id="scope"><button id="s-piece">This piece</button><button id="s-all">All so far</button></div><button id="w-les" hidden style="min-height:42px">Full lesson</button></div><p id="pn"></p></div>
+<div id="bcol"><div id="bar"><button id="bb">Back</button><button id="bn" class="go">Next line</button><button id="bp">Play</button><div class="seg" role="group" aria-label="Step size"><button id="g-line">By line</button><button id="g-stitch">By stitch</button></div></div>
+<div id="now"><p id="nr" aria-live="polite"></p><p id="nd"></p><p class="s" id="nx" style="margin:0"></p><p id="nn"></p><div id="strip" role="group" aria-label="Stitches in this line. Tap one to watch how it’s made."></div></div>
+<div class="scroll" id="pcs" role="group" aria-label="Pieces"></div><ol id="lines"></ol></div></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/*YARN*/
+/*LAB*/
+/*LESSONS*/
+/*PROJECTS*/
+</script>
+<script>
+/*APP*/
+</script></body></html>

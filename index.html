@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crochet studio</title>
+<meta name="description" content="A crochet tutorial app with two sides. Learn has 20 illustrated, animated lessons where a hook and yarn make each stitch step by step, from slip knot and magic circle to bobbles, ruffles and joining pieces. Projects lets you recolour a pattern, then build it line by line or stitch by stitch, with instructions beside a woolly 3D model that grows.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191428);--ink:light-dark(#2a2144,#f3eefe);--soft:light-dark(#5f5680,#beb4dc);--stage:light-dark(#e4dbfb,#392c63);--pale:light-dark(#f5f1fe,#241c3b);--line:light-dark(#ddd4f3,#43376b);--hot:light-dark(#cf2f64,#ff86a9);--on:light-dark(#fff,#2b0a18);--sun:#ffd05c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0 0 .35em}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:25px}h3{font-size:19px;font-weight:500}
+p{margin:0 0 .7em;max-width:64ch}canvas{display:block;width:100%;height:auto}
+button{font:700 15px/1.2 "Nunito Sans",system-ui,sans-serif;min-height:44px;padding:8px 15px;border-radius:22px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.go{background:var(--hot);color:var(--on);border-color:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--hot)}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}.scroll>*{flex:none}.s{color:var(--soft);font-size:15px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:22px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:40px;padding:6px 13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(16px,3vw);border-bottom:1px solid var(--line)}header b{font:600 22px/1 Fredoka,sans-serif;margin-right:auto}
+main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
+@media(max-width:560px){header{padding-block:8px;gap:8px 6px}header b{font-size:18px}header button{font-size:13px;min-height:40px;padding:6px 10px}header .nav{order:9;flex:1 0 100%}.nav button{flex:1;font-size:15px}main{padding-top:14px}#top{gap:8px}#top h1{flex:1;font-size:23px}#top .seg button{padding:6px 10px;font-size:14px}}
+</style>
+<header><b>Crochet studio</b><div class="seg nav" role="group" aria-label="Section"><button id="n-learn">Learn</button><button id="n-projects">Projects</button></div><div class="seg" role="group" aria-label="Stitch names"><button id="t-us">US</button><button id="t-uk">UK</button></div><button id="lefty" aria-pressed="false">Left-handed</button></header>
+<main>
+<style>
+.ln{display:grid;gap:0 32px;grid-template-columns:minmax(0,1fr)}#stage{background:var(--stage);border-radius:22px;overflow:hidden;position:relative}#lcv{max-height:58vh;object-fit:contain}
+#cap{font:500 20px/1.35 Fredoka,sans-serif;margin:14px 0 10px;min-height:2.7em}#loops{position:absolute;left:14px;top:12px;background:var(--bg);border-radius:14px;padding:4px 12px;font-weight:700;font-size:14px}
+#steps{list-style:none;margin:14px 0 0;padding:0}#steps button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;font-weight:400;font-size:16px;line-height:1.4;padding:8px 10px;background:none;min-height:40px}#steps button[aria-current=true]{background:var(--sun);color:#2a2144}#steps i{font:600 15px/1.5 Fredoka,sans-serif;font-style:normal;flex:0 0 1.4em}
+#toc h3{margin:14px 0 6px;font-size:16px;color:var(--soft)}#toc .c{display:flex;flex-direction:column;gap:2px}#toc .c button{border:0;text-align:left;border-radius:12px;font-weight:700;min-height:42px;background:none;display:flex;justify-content:space-between;align-items:center;gap:8px}#toc .c button[aria-current=true]{background:var(--ink);color:var(--bg)}
+#pickl{display:none}.info{display:grid;gap:20px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:26px;border-top:1px solid var(--line);padding-top:20px}#sw{background:var(--pale);border-radius:18px}
+@media(min-width:900px){.ln{grid-template-columns:240px minmax(0,1fr)}.play{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:0 26px;align-items:start}#steps{margin-top:0}}
+@media(max-width:899px){#toc{display:none}#pickl{display:flex}}
+</style>
+<section id="v-learn" hidden><div class="ln"><nav id="toc" aria-label="Lessons"></nav><div>
+<div class="scroll" id="pickl" role="group" aria-label="Lessons"></div>
+<h1 id="lt"></h1><p id="lw"></p>
+<div class="play"><div><div id="stage"><canvas id="lcv" role="img" aria-label="Animation of a hook and yarn making the stitch"></canvas><span id="loops"></span></div>
+<p id="cap" aria-live="polite"></p>
+<div class="r"><button id="lb" aria-label="Previous step">Back</button><button id="lp" class="go" style="min-width:92px">Pause</button><button id="lf" aria-label="Next step">Next</button><div class="seg" role="group" aria-label="Speed"><button id="sp-1">Slow</button><button id="sp-2">Normal</button><button id="sp-3">Fast</button></div></div>
+<label for="scr" class="s" style="display:block;margin-top:8px">Scrub through the stitch</label><input type="range" id="scr" min="0" max="1000" value="0"></div>
+<ol id="steps"></ol></div>
+<div class="info"><div><h3>Names</h3><p id="ln"></p><h3>Tip</h3><p id="lg"></p></div><div id="swb"><h3>What it makes</h3><canvas id="sw" role="img" aria-label="3D swatch of the finished fabric. Drag to turn it."></canvas></div><div><h3>Used in</h3><div class="r" id="lu"></div><div class="r" style="margin-top:20px"><button id="ld"></button><button id="lx" class="go">Next lesson</button></div></div></div>
+</div></div></section>
+
+<style>
+#cards{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}#cards article{background:var(--pale);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}#cards canvas{background:var(--stage)}#cards .b{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1;gap:4px}#cards .r{margin-top:auto;padding-top:8px}
+</style>
+<section id="v-projects" hidden><h1>Pick something to make</h1><p>Colour it in, then build it line by line with a model that grows as you go.</p><div id="cards"></div></section>
+
+<style>
+#top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px}#top h1{margin:0;font-size:clamp(26px,4vw,34px)}#top .seg{margin-left:auto}
+#dz{display:grid;gap:22px 34px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){#dz{grid-template-columns:3fr 2fr}}#dcv{background:var(--stage);border-radius:22px}
+.sw{width:44px;padding:0;border:4px solid var(--bg)}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink);border-color:var(--bg)}#ops .r{margin-bottom:10px}#ops b.k{flex:0 0 88px}
+#bz{display:grid;gap:0 26px;grid-template-columns:minmax(0,1fr)}#pane{background:var(--stage);border-radius:22px;position:relative;overflow:hidden}#pane .f{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}#pane .f>*{pointer-events:auto}#pane .seg{background:var(--bg)}#pane .seg button{min-height:38px;font-size:14px}
+#pn{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);font-weight:700;font-size:14px;margin:0;background:var(--bg);border-radius:14px;padding:4px 12px}
+#now{background:var(--pale);border-radius:18px;padding:16px 18px;margin:12px 0}#nr{font:600 24px/1.15 Fredoka,sans-serif;margin:0 0 6px}#nd{font-size:18px;margin:0 0 6px;white-space:pre-line}#nn{margin:6px 0 0;color:var(--hot);font-weight:700}
+#strip{display:flex;flex-wrap:wrap;gap:2px;margin-top:10px}#strip button{padding:0;min-height:30px;width:26px;height:32px;border:0;border-radius:7px;background:none;color:var(--ink)}#strip button.dn{background:var(--line)}#strip button.at{background:var(--sun);color:#2a2144}#strip svg{width:20px;height:22px;display:block;margin:auto}
+#lines{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}#lines button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400;padding:9px 6px;line-height:1.4}#lines button b{flex:0 0 2.2em}#lines button[aria-current=true]{background:var(--sun);color:#2a2144}#lines .dn{color:var(--soft)}
+#bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}#bar .go{flex:1 1 130px}
+@media(min-width:860px){#bz{grid-template-columns:minmax(300px,5fr) 7fr}#pane{order:2;position:sticky;top:12px;align-self:start}#lines{max-height:44vh;overflow-y:auto}}
+@media(max-width:859px){#pane{position:sticky;top:0;z-index:2;border-radius:0 0 22px 22px;margin:0 -16px}#bcol{padding-top:4px}}
+</style>
+<section id="v-project" hidden>
+<div id="top"><button id="up" aria-label="All projects">‹</button><h1 id="pt"></h1><div class="seg" role="group" aria-label="View"><button id="m-design">Design</button><button id="m-build">Build it</button></div></div>
+<div id="dz"><div><canvas id="dcv" role="img" aria-label="3D woolly model. Drag to turn it."></canvas></div><div><p id="pb"></p><p id="ps" style="font-weight:700"></p><div id="ops"></div><button class="go" id="start" style="margin:6px 0 20px">Start building</button><h3>What you need</h3><ul id="pm" style="padding-left:1.2em;margin:0 0 16px"></ul><h3>Stitches to know</h3><div class="r" id="pl"></div></div></div>
+<div id="bz"><div id="pane"><canvas id="bcv" role="img" aria-label="3D model of your work so far. Drag to turn it."></canvas><div class="f"><div class="seg" role="group" aria-label="Show"><button id="w-model">Model</button><button id="w-stitch">Stitch</button></div><div class="seg" role="group" aria-label="Scope" id="scope"><button id="s-piece">This piece</button><button id="s-all">All so far</button></div><button id="w-les" hidden style="min-height:42px">Full lesson</button></div><p id="pn"></p></div>
+<div id="bcol"><div id="bar"><button id="bb">Back</button><button id="bn" class="go">Next line</button><button id="bp">Play</button><div class="seg" role="group" aria-label="Step size"><button id="g-line">By line</button><button id="g-stitch">By stitch</button></div></div>
+<div id="now"><p id="nr" aria-live="polite"></p><p id="nd"></p><p class="s" id="nx" style="margin:0"></p><p id="nn"></p><div id="strip" role="group" aria-label="Stitches in this line. Tap one to watch how it’s made."></div></div>
+<div class="scroll" id="pcs" role="group" aria-label="Pieces"></div><ol id="lines"></ol></div></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// yarn3d: every crochet stitch is one instanced pair of yarn lobes
+const Yarn=window.THREE&&(()=>{const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);let R3;
+ try{R3=new T.WebGLRenderer({antialias:true,alpha:true});}catch(e){return null}
+ R3.outputEncoding=T.sRGBEncoding;R3.setClearColor(0,0);
+ // ---- stitch library. hh = height in single crochet rows; strands are [from, to, radius] in stitch widths ----
+ const vee=(y,k=1)=>[[[.02,y-.55*k,.05],[.44,y+.5*k,.05],.31],[[-.02,y-.55*k,0],[-.44,y+.5*k,0],.31]];
+ const top=y=>[[[.03,y-.42,.1],[.46,y+.12,.06],.28],[[-.03,y-.42,.06],[-.46,y+.12,.02],.28]];
+ const post=(a,b,z=0,q=.27)=>[[[-.15,a,z],[.12,b,z+.05],q],[[.15,a,z],[-.12,b,z],q]];
+ const wrap=(y,z=.2)=>[[[-.27,y-.13,z],[.27,y+.13,z+.04],.13]];
+ const arc=(P,q)=>P.slice(1).map((v,i)=>[P[i],v,q]);
+ const ST={
+  sl:{hh:.4,s:vee(0,.42),back:1},
+  sc:{hh:1,s:vee(0),back:1},
+  hdc:{hh:1.5,s:[...top(.62),...post(-.8,.35),[[-.42,.05,.16],[.42,.12,.16],.15]],back:1},
+  dc:{hh:2,s:[...top(.86),...post(-1.05,.6),...wrap(-.1)]},
+  tr:{hh:3,s:[...top(1.36),...post(-1.55,1.1),...wrap(.25),...wrap(-.5)]},
+  blo:{hh:1,s:[...vee(.06,.9),[[-.55,-.5,.3],[.55,-.5,.3],.14]],back:1},
+  fp:{hh:2,s:[...top(.86),...post(-1.05,.6,.42,.25),...wrap(-.1,.72)],back:1},
+  bobble:{hh:1,s:[-2,-1,0,1,2].flatMap(k=>arc([[k*.1,-.62,.05],[k*.23,-.25,.62-k*k*.1],[k*.23,.25,.62-k*k*.1],[k*.1,.62,.05]],.21)),back:1},
+  puff:{hh:1.5,s:[...top(.62),...[-1.5,-.5,.5,1.5].flatMap(k=>arc([[k*.1,-.8,0],[k*.25,-.2,.42],[k*.08,.4,.08]],.25))],back:1},
+  loop:{hh:1,s:[...vee(0),...arc([[-.25,.1,.2],[-.38,-.6,.62],[-.2,-1.25,.75],[.2,-1.25,.75],[.38,-.6,.62],[.25,.1,.2]],.13)],back:1},
+  picot:{hh:.8,s:arc([[-.1,-.4,0],[-.36,.05,.05],[0,.38,.08],[.36,.05,.05],[.1,-.4,0]],.2)}};
+ const geo=t=>{const D=ST[t],P=[],N=[],U=[],C=[],I=[];let o=0;const push=(g,k)=>{const q=g.attributes,n=q.position.count;for(let i=0;i<n;i++){const y=q.position.getY(i);P.push(q.position.getX(i),y/D.hh,q.position.getZ(i));const v=V(q.normal.getX(i),q.normal.getY(i)*D.hh,q.normal.getZ(i)).normalize();N.push(v.x,v.y,v.z);U.push(...(k?[q.uv.getX(i),q.uv.getY(i)*k]:[-1,-1]));const c=k?Math.min(1,.66+.36*(y/D.hh+.5)):.52;C.push(c,c*(k?1:.94),c)}I.push(...[...g.index.array].map(v=>v+o));o+=n};
+  D.s.forEach(([a,b,q])=>{const A=V(...a),B=V(...b),d=B.clone().sub(A),L=d.length(),g=new T.SphereGeometry(1,8,7);g.scale(q,L/2+q*.55,q);g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize())));A.add(B).multiplyScalar(.5);g.translate(A.x,A.y,A.z);push(g,L/1.1)});
+  if(D.back){const g=new T.PlaneGeometry(1.2,D.hh*1.2);g.translate(0,0,-.16);push(g,0)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv2',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);return g};
+ const GC={},G=t=>GC[t]=GC[t]||geo(t);
+ const wool=(ply,rim)=>{const m=new T.MeshStandardMaterial({roughness:1,vertexColors:true,side:T.DoubleSide});
+  m.onBeforeCompile=s=>{s.vertexShader='attribute vec2 uv2;varying vec2 vS;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvS=uv2;');
+   s.fragmentShader='varying vec2 vS;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    if(vS.x>=0.){float p=sin(6.2832*(vS.x*2.+vS.y*2.6));diffuseColor.rgb*=1.-${ply.toFixed(2)}*smoothstep(.1,1.,p);}`)
+    .replace('#include <dithering_fragment>',`float rm=1.-abs(dot(normalize(normal),normalize(vViewPosition)));gl_FragColor.rgb+=mix(gl_FragColor.rgb,vec3(.8),.12)*${rim.toFixed(2)}*pow(rm,2.);`)};return m};
+ const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
+ // st:[{p,t,u,n,w,h}] ends: stitch count after each round
+ const part=(name,st,ends,cols,o)=>{o={...o,len:o.len*.5,fuzz:o.fuzz*.55};const g=new T.Group(),M=new T.Matrix4(),K=o.hairs,hp=new Float32Array(st.length*K*6),hc=new Float32Array(st.length*K*6),by={};
+  st.forEach((s,i)=>(by[s.k||'sc']=by[s.k||'sc']||[]).push(i));
+  const ms=Object.keys(by).map(k=>{const m=new T.InstancedMesh(G(k),o.mat,by[k].length);m.frustumCulled=false;by[k].forEach((i,j)=>{const s=st[i],d=o.fat*(s.d||(s.w0+s.h0)/2);M.makeBasis(s.t.clone().multiplyScalar(s.w*1.08),s.u.clone().multiplyScalar(s.h*1.08),s.n.clone().multiplyScalar(d));M.setPosition(s.p);m.setMatrixAt(j,M)});g.add(m);return[m,by[k]]});
+  st.forEach((s,i)=>{const d=s.w0*.2;for(let k=0;k<K;k++){const a=(rnd()-.5)*s.w*.8,b=(rnd()-.5)*s.h,v=s.p.clone().addScaledVector(s.t,a).addScaledVector(s.u,b).addScaledVector(s.n,d),e=v.clone().addScaledVector(s.n,o.len*(.5+rnd())).addScaledVector(s.t,(rnd()-.5)*o.len*1.6).addScaledVector(s.u,(rnd()-.5)*o.len*1.6);hp.set([v.x,v.y,v.z,e.x,e.y,e.z],(i*K+k)*6)}});
+  const hg=new T.BufferGeometry();hg.setAttribute('position',new T.BufferAttribute(hp,3));hg.setAttribute('color',new T.BufferAttribute(hc,3));
+  const h=new T.LineSegments(hg,new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:o.fuzz}));h.frustumCulled=false;g.add(h);g.userData.base=g.children.length;
+  const P={name,g,st,ends,ao:st.map(()=>1),jit:st.map(()=>.94+rnd()*.12)};
+  P.paint=(pal,hot=-1,tint)=>{const c=new T.Color(),cs=[];let r=0;for(let i=0;i<st.length;i++){while(i>=ends[r])r++;c.set(hot==r?'#ff6a55':tint||pal[st[i].c!=null?st[i].c:typeof cols=='function'?cols(r):cols]).convertSRGBToLinear().multiplyScalar(P.jit[i]*P.ao[i]);cs.push(c.clone());const a=[c.r*1.25,c.g*1.25,c.b*1.25];for(let k=0;k<K;k++){hc.set(a,(i*K+k)*6);hc.set(a,(i*K+k)*6+3)}}ms.forEach(([m,l])=>{l.forEach((i,j)=>m.setColorAt(j,cs[i]));m.instanceColor.needsUpdate=true});hg.attributes.color.needsUpdate=true};
+  P.upto=r=>{const n=r==null?st.length:r<0?0:ends[Math.min(r,ends.length-1)];ms.forEach(([m,l])=>{let c=l.findIndex(i=>i>=n);m.count=c<0?l.length:c});hg.setDrawRange(0,n*K*2)};
+  P.count=n=>{ms.forEach(([m,l])=>{let c=l.findIndex(i=>i>=n);m.count=c<0?l.length:c});hg.setDrawRange(0,n*K*2)};
+  P.free=()=>{hg.dispose();h.material.dispose();ms.forEach(([m])=>m.dispose&&m.dispose())};
+  P.box=new T.Box3().setFromPoints(st.map(s=>s.p)).expandByScalar(5);return P};
+ // surface of revolution from stitch counts; at(s)->{c,T,U}; s in mm from round 1
+ const rev=(NN,w,h0,at,o={})=>{const N=NN.map(v=>v[0]||v),K=NN.map(v=>v[1]||'sc');let r=[0,...N.map(n=>n*w/(2*Math.PI))];const sm=r.slice();if(o.smooth)for(let i=2;i<r.length-1;i++)sm[i]=(r[i-1]+2*r[i]+r[i+1])/4;r=sm;
+  const st=[],ends=[];let s=0,tot=0;N.forEach((n,k)=>{const h=h0*ST[K[k]].hh,dr=r[k+1]-r[k],flat=o.flat?0:Math.max(Math.abs(dr)>h*.7?h*(o.dome||.45):0,Math.sqrt(Math.max(0,h*h-dr*dr))),rm=(r[k]+r[k+1])/2,F=at(s+flat/2),W=F.T.clone().cross(F.U);
+   for(let j=0;j<n;j++){const a=(j+(k%2)*.5)/n*2*Math.PI,ca=Math.cos(a),sa=Math.sin(a),e=F.U.clone().multiplyScalar(ca*(o.su||1)).addScaledVector(W,sa),t=F.U.clone().multiplyScalar(-sa*(o.su||1)).addScaledVector(W,ca),L=Math.hypot(dr,flat)||1;
+    const p=F.c.clone().addScaledVector(e,rm);if(o.bowl)p.addScaledVector(F.T,o.bowl*rm*rm/2500);const tl=t.length();t.normalize();const u=e.clone().multiplyScalar(dr/L).addScaledVector(F.T,flat/L).normalize();const nn=t.clone().cross(u).normalize();
+    st.push({p,t,u,n:nn,w:Math.max(2*Math.PI*rm/n*tl,w*.55),h:Math.max(L,h*.8),w0:w,h0,k:o.type&&o.type(k,j,n)||K[k]});{const z=st[st.length-1];if(z.k=='bobble')z.d=w*1.55;if(z.k=='bobble'&&o.bc!=null)z.c=o.bc}}
+   s+=flat;tot+=n;ends.push(tot)});return{st,ends,len:s}};
+ // ruffle: base is a closed loop of {p,o,z}; the wave height is solved so each round is exactly as long as its stitches
+ const loopLen=b=>b.reduce((a,q,i)=>a+q.p.distanceTo(b[(i+1)%b.length].p),0);
+ const ruffle=(b,NN,w,h0,waves,o={})=>{const st=[],ends=[],Q=b.length;let s=o.gap||0;const ph=b.map((_,i)=>{const f=i/Q;return Math.sin(6.28318*(waves*f+.12*Math.sin(6.28318*3*f)))});
+  NN.forEach(([n,k])=>{const h=h0*ST[k].hh,m=s+h/2,L=n*w,cv=A=>b.map((q,i)=>q.p.clone().addScaledVector(q.o,m).addScaledVector(q.z,A*ph[i])),len=c=>c.reduce((a,q,i)=>a+q.distanceTo(c[(i+1)%Q]),0);let lo=0,hi=h0*9;for(let i=0;i<22;i++){const A=(lo+hi)/2;len(cv(A))<L?lo=A:hi=A}
+   const A=lo,c=cv(A),tot=len(c);let i=0,acc=0;for(let j=0;j<n;j++){const q=(j+.5)/n*tot;let d=c[i].distanceTo(c[(i+1)%Q]);while(acc+d<q){acc+=d;i++;d=c[i].distanceTo(c[(i+1)%Q])}
+     const p=c[i].clone().lerp(c[(i+1)%Q],(q-acc)/d),t=c[(i+1)%Q].clone().sub(c[i]).normalize(),u=b[i].o.clone().addScaledVector(b[i].z,A*ph[i]/Math.max(m,1)*.8).normalize(),nn=t.clone().cross(u).normalize();st.push({p,t,u:nn.clone().cross(t),n:nn,w:tot/n,h,w0:w,h0,k})}
+   s+=h*.93;ends.push(st.length)});return{st,ends}};
+ // shells: fans of tall stitches worked into one stitch
+ const shells=(b,count,w,h0,o={})=>{const st=[],Q=b.length,per=o.per||5,k=o.k||'dc',h=h0*ST[k].hh,sp=o.spread||1.08;for(let c=0;c<count;c++){const i=Math.floor((c+.5)/count*Q)%Q,q=b[i],t0=b[(i+2)%Q].p.clone().sub(b[(i-2+Q)%Q].p).normalize();for(let j=0;j<per;j++){const a=(j/(per-1)-.5)*2*sp,u=q.o.clone().multiplyScalar(Math.cos(a)).addScaledVector(t0,Math.sin(a)),p=q.p.clone().addScaledVector(t0,Math.sin(a)*w*.9).addScaledVector(u,h*.5),nn=q.z.clone().normalize();st.push({p,t:u.clone().cross(nn),u,n:nn,w:w*1.25,h:h*1.04,w0:w,h0,k})}}return{st,ends:[st.length]}};
+ const ringBase=(c,r,ax,out,Q=240,sg=1)=>{const U=(Math.abs(ax.y)>.9?V(1,0,0):V(0,1,0)).cross(ax).normalize(),W=ax.clone().cross(U);return Array.from({length:Q},(_,i)=>{const a=i/Q*2*Math.PI*sg,e=U.clone().multiplyScalar(Math.cos(a)).addScaledVector(W,Math.sin(a));return{p:c.clone().addScaledVector(e,r),o:e.clone().addScaledVector(ax,out).normalize(),z:ax.clone().addScaledVector(e,-out).normalize()}})};
+ // loft: rows of stitches laid on slices of a sculpted surface. rings: arrays of [x,y,z] sharing one start and direction
+ const loft=(rings,NN,w,h0,normal,o={})=>{const vv=a=>V(a[0],a[1],a[2]),st=[],ends=[],fit=[],mid=R=>[0,1,2].map(k=>R.reduce((a,p)=>a+p[k],0)/R.length);
+  NN.forEach((q,k)=>{const n=q[0]||q,ty=q[1]||'sc',R=rings[k],M=R.length,A=rings[k-1]||(o.open?null:Array(M).fill(mid(R))),B=rings[k+1]||(o.openEnd?null:Array(M).fill(mid(R))),L=R.map((p,i)=>vv(p).distanceTo(vv(R[(i+1)%M]))),tot=L.reduce((a,b)=>a+b);fit.push(n*w/tot);let i=0,acc=0;const ph=o.phase?o.phase(k):(k%2)*.5;
+   for(let j=0;j<n;j++){const d=(j+ph)/n*tot;while(acc+L[i]<d&&i<M-1){acc+=L[i];i++}const f=Math.min(1,(d-acc)/L[i]),i2=(i+1)%M,at=Q=>vv(Q[i]).lerp(vv(Q[i2]),f),p=at(R),a=A?at(A):p.clone(),b=B?at(B):p.clone(),N=vv(normal([p.x,p.y,p.z])),u=b.clone().sub(a);let h=u.length()*(A&&B&&rings[k-1]&&rings[k+1]?.5:.75);if(A===null||B===null)h=u.length();u.addScaledVector(N,-u.dot(N)).normalize();
+    const z={p,t:u.clone().cross(N).normalize(),u,n:N,w:tot/n,h:Math.max(h0*.7,Math.min(h0*1.7,h)),w0:w,h0,k:o.type&&o.type(k,j,n)||ty};if(z.k=='bobble'){z.d=w*1.35;z.w=w*1.1;z.h=h0*.95;if(o.bc!=null)z.c=o.bc}st.push(z)}ends.push(st.length)});return{st,ends,fit}};
+ const occlude=(ps,d)=>{const H={},k=v=>Math.floor(v/d);ps.forEach((P,a)=>P.st.forEach(s=>{const q=[k(s.p.x),k(s.p.y),k(s.p.z)].join();(H[q]=H[q]||[]).push([a,s.p])}));
+  ps.forEach((P,a)=>P.st.forEach((s,i)=>{let c=0;for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++)(H[[k(s.p.x)+x,k(s.p.y)+y,k(s.p.z)+z].join()]||[]).forEach(([b,q])=>{if(b!=a){const v=q.distanceTo(s.p);if(v<d)c+=1-v/d}});P.ao[i]=Math.max(.5,1-c*.09)}))};
+ const ball=(p,r,c,ro=.18)=>{const m=new T.Mesh(new T.SphereGeometry(r,20,14),new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:ro}));m.position.copy(p);return m};
+ const strand=(pts,r)=>{const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,r,7),new T.MeshStandardMaterial({roughness:1}));return m};
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(24,1,10,6000),root=new T.Group();scene.add(root,new T.HemisphereLight(0xffffff,0xd0b4bc,.86));
+ const k1=new T.DirectionalLight(0xfff4e6,.62);k1.position.set(-.55,.9,.9);const k2=new T.DirectionalLight(0xdfe6ff,.28);k2.position.set(.9,.1,.5);scene.add(k1,k2);
+ const shot=(grp,cv,o)=>{const D=Math.min(2,window.devicePixelRatio||1),w=Math.round(cv.clientWidth*D)||o.w||600,h=Math.round(w*(o.ratio||1));if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+  const sz=R3.getSize(new T.Vector2());const q=Math.min(2,2600/Math.max(w,h)),W2=Math.round(w*Math.max(1,q)),H2=Math.round(h*Math.max(1,q));if(sz.x!=W2||sz.y!=H2)R3.setSize(W2,H2,false);while(root.children.length)root.remove(root.children[0]);root.add(grp);
+  const b=o.box,c=b.getCenter(V(0,0,0)),r=o.r||b.getSize(V(0,0,0)).length()/2;grp.position.copy(c).negate();root.rotation.set(o.pitch||0,o.yaw||0,0,'XYZ');
+  const f=Math.tan(12*Math.PI/180)*Math.min(1,w/h);cam.aspect=w/h;cam.position.set(o.px||0,o.py||0,r/f/(o.zoom||1)*(o.fit||.92)+r*.3);cam.updateProjectionMatrix();R3.render(scene,cam);
+  const x=cv.getContext('2d');x.clearRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(R3.domElement,0,0,w,h)};
+ // drag to turn; vertical swipes still scroll the page on touch
+ const spin=(cv,st,draw)=>{let d=null,q=0;const go=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;draw()})};cv.style.touchAction='pan-y';cv.style.cursor='grab';cv.tabIndex=0;
+  cv.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',e=>{if(!d)return;st.yaw+=(e.clientX-d[0])*.011;if(e.pointerType=='mouse')st.pitch=Math.max(-1.3,Math.min(1.3,st.pitch+(e.clientY-d[1])*.008));d=[e.clientX,e.clientY];go()});
+  for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>d=null);
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.25,0],ArrowRight:[.25,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[e.key];if(k){st.yaw+=k[0];st.pitch=Math.max(-1.3,Math.min(1.3,st.pitch+k[1]));e.preventDefault();go()}});return go};
+ return{V,ST,part,rev,loft,ruffle,shells,ringBase,loopLen,occlude,ball,strand,shot,spin,wool,T}})();
+
+// stitchanim: illustrated hook-and-yarn animation, drawn in 2D. Same moves as before, so a new stitch is still just a list of moves.
+// W yarn over before inserting, I insert, Y yarn over and catch, U pull up a loop, Tn pull through n loops, X pull through stitch and loop,
+// N next stitch, L go back into the same stitch, C change colour, D long loop at the back, R lay a ring, P pull the ring closed.
+const Lab=(()=>{const W=760,HH=547,U=84,YW=15,X0=322,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ez=(t,a=0,b=1)=>{const x=cl((t-a)/(b-a));return x*x*(3-2*x)},mx=(a,b,t)=>a+(b-a)*t,mp=(a,b,t)=>[mx(a[0],b[0],t),mx(a[1],b[1],t)],pop=t=>{const x=cl(t);return 1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2)};
+ const HT={sl:10,ch:0,sc:78,hdc:112,dc:152,tr:216,bobble:112,puff:122,dec:78},LVL={sc:[1],hdc:[1],dc:[.5,1],tr:[.36,.68,1],dec:[1],bobble:[.62,1],puff:[1],sl:[1],ch:[1]};
+ const TOP={sl:300,ch:290,sc:318,hdc:338,dc:366,tr:420,bobble:342,puff:350,dec:318};
+ // ---- colour helpers ----
+ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mixc=(a,b,t)=>{const x=hex(a),y=hex(b);return'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join()+')'},tone=h=>({f:h,o:mixc(h,'#2a2144',.52),l:mixc(h,'#ffffff',.42),t:mixc(h,'#2a2144',.2)});
+ // ---- strokes ----
+ const trace=(c,P)=>{c.beginPath();c.moveTo(P[0][0],P[0][1]);if(P.length==2){c.lineTo(P[1][0],P[1][1]);return}for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],d=P[i+1],e=P[i+2]||d;c.bezierCurveTo(b[0]+(d[0]-a[0])/6,b[1]+(d[1]-a[1])/6,d[0]-(e[0]-b[0])/6,d[1]-(e[1]-b[1])/6,d[0],d[1])}};
+ const at=(P,i,t)=>{const a=P[i-1]||P[i],b=P[i],d=P[i+1],e=P[i+2]||d,u=1-t,c1=[b[0]+(d[0]-a[0])/6,b[1]+(d[1]-a[1])/6],c2=[d[0]-(e[0]-b[0])/6,d[1]-(e[1]-b[1])/6];return[0,1].map(k=>u*u*u*b[k]+3*u*u*t*c1[k]+3*u*t*t*c2[k]+t*t*t*d[k])};
+ const yarn=(c,P,T,w=YW,al=1,flow=0)=>{if(al<=0)return;c.save();c.globalAlpha*=al;c.lineCap='round';c.lineJoin='round';trace(c,P);c.strokeStyle=T.o;c.lineWidth=w+5;c.stroke();c.strokeStyle=T.f;c.lineWidth=w;c.stroke();
+  // soft light along one side, and the twist of the yarn
+  const S=[];for(let i=0;i<P.length-1;i++)for(let k=0;k<8;k++)S.push(at(P,i,k/8));S.push(P[P.length-1]);let d=-flow%15;if(d>0)d-=15;c.lineWidth=2.2;c.strokeStyle=T.t;for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)continue;const tx=(b[0]-a[0])/L,ty=(b[1]-a[1])/L;while(d+15<=L){d+=15;if(d<0)continue;const x=a[0]+tx*d,y=a[1]+ty*d,q=w*.36;c.beginPath();c.moveTo(x-ty*q-tx*4,y+tx*q-ty*4);c.quadraticCurveTo(x+tx*1.5,y+ty*1.5,x+ty*q+tx*4,y-tx*q+ty*4);c.stroke()}d-=L}
+  c.translate(-w*.13,-w*.2);trace(c,P);c.globalAlpha*=.6;c.strokeStyle=T.l;c.lineWidth=w*.2;c.stroke();c.restore()};
+ // ---- hook, drawn lying flat with the tip to the left and the throat at 0,0 ----
+ const hookArt=c=>{c.save();c.lineJoin='round';const g=c.createLinearGradient(0,-10,0,10);g.addColorStop(0,'#fbfbfe');g.addColorStop(.45,'#d9dbe8');g.addColorStop(1,'#a9abc2');c.beginPath();c.moveTo(-36,0);c.bezierCurveTo(-36,-8,-24,-10.5,-12,-10.5);c.lineTo(320,-10.5);c.lineTo(320,10.5);c.lineTo(40,10.5);c.bezierCurveTo(24,10.5,20,1.5,8,1);c.bezierCurveTo(0,1,-2,4,-6,10);c.bezierCurveTo(-10,15,-36,11,-36,0);c.closePath();c.fillStyle=g;c.fill();c.strokeStyle='#5d5a7c';c.lineWidth=2.6;c.stroke();c.beginPath();c.moveTo(-24,-5);c.lineTo(300,-5);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2.6;c.lineCap='round';c.stroke();
+  c.beginPath();c.roundRect(300,-17,420,34,17);c.fillStyle='#e0416f';c.fill();c.strokeStyle='#7c1c44';c.lineWidth=2.6;c.stroke();c.beginPath();c.moveTo(320,-8);c.lineTo(690,-8);c.strokeStyle='#ff9ab8';c.lineWidth=5;c.stroke();c.beginPath();c.roundRect(348,-10,58,20,10);c.fillStyle='#ffd05c';c.fill();c.restore()};
+ const loc=(P,s,q)=>{const a=Math.cos(P.a),b=Math.sin(P.a);return[P.x+s*a-q*b,P.y+s*b+q*a]},S1=40,GAP=23;
+ const ringF=(P,s)=>[loc(P,s+6,16),loc(P,s+9,2),loc(P,s+1,-15)],ringB=(P,s)=>[loc(P,s+1,-15),loc(P,s-9,-4),loc(P,s-8,15)];
+ // ---- finished stitches ----
+ const link=(c,x,y,T,al=1,part=3,k=1)=>{const a=U*.5;if(part&1)yarn(c,[[x+a+6,y-1],[x+a*.2,y-15*k],[x-a+2,y-2]],T,YW,al);if(part&2)yarn(c,[[x+a+6,y+2],[x+a*.15,y+15*k],[x-a+2,y+1]],T,YW,al)};
+ const art=(c,k,s,T,al=1,g=1)=>{const{xb,yb,xt,yt}=s,X=(u,o=0)=>mx(xb,xt,u)+o,Y=u=>mx(yb,yt,u);if(al<=0)return;const wd=k=='sc'||k=='blo'?[5,19,20]:[7,13,15];
+  if(k=='ch'){link(c,xt,yt,T,al);return}if(k=='sl'){yarn(c,[[xb+3,yb],[xt+6,yt+6]],T,YW,al);link(c,xt,yt,T,al);return}
+  if(k=='bobble'||k=='puff'){const n=k=='puff'?6:5,w=k=='puff'?30:34;for(const j of n==5?[-2,2,-1,1,0]:[-2.5,2.5,-1.5,1.5,-.5,.5]){const o=j/(n/2)*w*pop(g);yarn(c,[[xb+j*2,yb],[X(.42)+o,Y(.4)],[X(.75)+o*.8,Y(.74)],[xt+j*2,yt+14]],T,YW,al)}link(c,xt,yt,T,al);return}
+  if(k=='dec'){for(const b of[s.xb2,xb])for(const o of[-1,1])yarn(c,[[b+o*5,yb],[mx(b,xt,.4)+o*13,Y(.45)],[xt+(b==xb?-6:6)*0+o*13+(b-xt)*.12,yt+10]],T,YW,al);link(c,xt,yt,T,al);return}
+  const u=s.p==null?1:s.p;for(const o of[1,-1])yarn(c,[[xb+o*wd[0],yb],[X(u*.5,o*wd[1]),Y(u*.5)],[X(u,o*wd[2]),Y(u)+10]],T,YW,al);
+  const wr=k=='dc'||k=='fp'?[.45]:k=='tr'?[.3,.62]:[];wr.forEach((v,i)=>{if(s.lv==null||s.lv>i)yarn(c,[[X(v,-19),Y(v)+9],[X(v,2),Y(v)+1],[X(v,20),Y(v)-10]],T,YW-1,al)});if(k=='hdc'&&u>.9)yarn(c,[[X(.8,-21),Y(.76)],[X(.8,0),Y(.76)+5],[X(.8,21),Y(.76)-1]],T,YW-2,al);
+  if(u>=1)link(c,xt,yt,T,al)};
+ // ---- a lesson as snapshots ----
+ const kindOf=L=>L.k||(L.id in HT?L.id:{ring:'sc',slip:'sc',chain:'ch',inc:'sc',invdec:'sc',blo:'sc',fp:'dc',loop:'sc',shell:'dc',ruffle:'dc',colour:'sc',join:'sc'}[L.id]||'sc');
+ const workP=(y,x=0)=>({x:X0-6+x,y:y-38,a:.045}),inP=(h,s=h.a==null?80:46)=>{const a=h.a==null?.76:h.a;return{x:h.x-Math.cos(a)*s,y:h.y-Math.sin(a)*s,a}};
+ const compile=L=>{const K=kindOf(L),ringy=L.base=='ring',y0=ringy?250:TOP[K],lead=L.lead?(/T3/.test(L.lead)&&!/T2/.test(L.lead)?'hdc':/T2 Y T2/.test(L.lead)?'dc':'sc'):K,h=HT[K],yt=y0-h,py=y0-HT[lead],lv=LVL[K],ops=L.seq.trim().split(/\s+/);
+  const holes=L.mode=='two'?[{x:X0,y:y0+24},{x:X0-U,y:y0+24}]:L.mode=='front2'?[{x:X0+6,y:y0+30,a:.5,cover:[0]},{x:X0-U+14,y:y0+27,a:.34,cover:[0,-1],w:46}]:L.mode=='back'?[{x:X0,y:y0+1,blo:1}]:L.mode=='post'?[{x:X0+2,y:y0+50,a:.1,post:1,w:20}]:L.mode=='layers'?[{x:X0,y:y0+46}]:[{x:X0,y:y0+24}];
+  let S={st:[],cur:[],loops:[],cat:0,col:0,hole:holes[0],ins:0,ring:null,tx:0,pose:ringy?{x:X0+70,y:90,a:.5}:workP(py),dang:[],old:0,E:[X0+U*.45,py+4],fr:0};
+  if(!ringy){const n=L.base=='none'?4:6;for(let i=n;i>=1;i--)S.st.push({k:lead,xb:X0+i*U,yb:y0+24,xt:X0+i*U,yt:py,c:0,ref:L.mode=='back'?1:L.mode=='post'?2:0});if(L.id=='loop')S.st.forEach(s=>S.dang.push(s.xb));S.loops=[{k:'prev',o:[X0+U*.5,L.bare?y0:py],c:0}];if(L.bare){S.st=[{k:'ch',xb:X0+U,yb:y0,xt:X0+U,yt:y0,c:0},{k:'ch',xb:X0+U*2,yb:y0,xt:X0+U*2,yt:y0,c:0},{k:'ch',xb:X0+U*3,yb:y0,xt:X0+U*3,yt:y0,c:0}];S.pose=workP(y0);S.E=[X0+U*.45,y0+4]}}
+  const yb=L.mode=='back'?y0+3:L.mode=='post'?y0+56:L.mode=='layers'?y0+46:y0+24;S.st.forEach(s=>s.yb=yb);
+  const F=ops.map(op=>{const s0=S,c=op[0],n=+op.slice(1)||0;let s={...S};
+   if(c=='R'){s.ring={r:62,x:X0,y:y0+62};s.E=[X0+20,y0+6]}
+   if(c=='I'){s.hole=holes[n]||holes[0];s.pose=inP(s.hole);s.ins=1}
+   if(c=='W')s={...s,loops:[...s.loops,{k:'wrap',c:s.col}],E:null};
+   if(c=='Y')s={...s,cat:1};
+   if(c=='U')s={...s,loops:[...s.loops,{k:'hole',o:[s.hole.x,s.hole.y],w:s.hole.w||7,c:s.col}],cat:0,ins:0,pose:workP(Math.min(py,yt+20),0),E:[s.hole.x-6,s.hole.y]};
+   if(c=='X'){s={...s,st:[...s.st,{k:'sl',xb:X0,yb,xt:X0,yt,c:0}],loops:[{k:'prev',o:[X0-U*.5,yt],c:0}],cat:0,ins:0,pose:workP(yt,-U),E:[X0-U*.55,yt+4]}}
+   if(c=='T'){const keep=s.loops.slice(0,-n),fin=!keep.length,first=s.loops.length==1&&L.base!='none'&&!s.st.length&&ringy;const xt=X0+s.tx+(L.mode=='two'||L.mode=='front2'?-U*.5:0);
+    if(fin){const a={k:first?'ch':K=='sc'&&L.mode=='two'?'dec':K,xb:X0,yb,xt,yt:first?y0-34:yt,c:s.loops[s.loops.length-1].c,g:0,ref:L.mode=='back'?1:L.mode=='post'?2:0};if(L.mode=='two')a.xb2=X0-U;if(L.mode=='front2'){a.xb=X0-U*.42}if(L.base=='none')a.yt=y0;if(first)a.up=1;s={...s,st:[...s.st,a],cur:[],loops:[{k:'prev',o:[xt-(first?0:U*.5),a.yt],c:s.col}],pose:workP(a.yt,s.tx-(first?0:U)+(L.mode=='two'||L.mode=='front2'?-U*.5:0)),E:[xt-U*.5-4,a.yt+4],leg:0}}
+    else{const sp=L.spread,j=s.leg||0,lvN=sp?1:(s.cur.length?s.cur[0].lv:0)+1,p=lv[lvN-1],xx=sp?xt+(j-2)*13:xt,q={k:K=='bobble'?'dc':K,xb:X0+(sp?(j-2)*2:0),yb,xt:mx(X0,xx,1),yt,p,lv:lvN,c:s.col},o=[mx(q.xb,xx,p),mx(yb,yt,p)+6];s={...s,cur:sp?[...s.cur,q]:[q],loops:[...keep,{k:'post',o,c:s.col}],pose:workP(Math.min(py,yt+20),0),E:[o[0]-6,o[1]],leg:j+1}}
+    s.cat=0}
+   if(c=='N'){if(ringy){s.st=s.st.map(q=>({...q,ang:(q.ang||0)+60}));s.pose=workP(yt);s.loops=[{...s.loops[0],o:[X0+38,yt+22]}];s.E=[X0+30,yt+26]}else{const m=v=>v+U;s={...s,st:s.st.map(q=>({...q,xb:m(q.xb),xt:m(q.xt),xb2:q.xb2&&m(q.xb2)})).filter(q=>q.xb<W+U*2),loops:s.loops.map(l=>({...l,o:[m(l.o[0]),l.o[1]]})),pose:{...s.pose,x:s.pose.x+U},E:[s.E[0]+U,s.E[1]],dang:s.dang.map(m),mv:1}}s.tx=0}
+   if(c=='L'){const v=U*.5,g=q=>({...q,xt:q.xt+v});s={...s,st:s.st.map(q=>q.k=='ch'&&L.bare?q:g(q)),loops:s.loops.map(l=>({...l,o:[l.o[0]+v,l.o[1]]})),tx:-U*.5,pose:workP(yt,-U*.35),E:[s.E[0]+v,s.E[1]]}}
+   if(c=='C')s={...s,col:1,old:1};if(c=='D')s={...s,dang:[...s.dang,X0]};if(c=='P')s={...s,ring:{...s.ring,r:n?Math.max(13,n*.62):18}};
+   S={...s,mv:0};return{op,s0,s1:s,n:S.loops.length}});
+  return{F,K,y0,yt,yb,ringy}};
+ const DUR={W:.95,Y:.95,I:1.05,U:1.15,T:1.45,X:1.55,N:.6,L:.7,C:1.2,D:1.2,R:1.5,P:1.3};
+ const make=(L,cols=['#f4a3b5','#6fa9e6','#ffc94d'])=>{const Q=compile(L),F=Q.F,B=tone(cols[0]),C=[tone(cols[1]),tone(cols[2])],G2=tone('#8fd0a5');let flow=0;
+  const row=(c,y,off,T,part)=>{for(let i=-5;i<=8;i++){const x=X0+i*U+off;for(const o of[1,-1])yarn(c,[[x+o*5,y+HT.sc+18],[x+o*18,y+HT.sc*.5+8],[x+o*17,y+10]],T)}for(let i=-5;i<=8;i++)link(c,X0+i*U+off,y,T)};
+  const draw=(i,t,cv,view={})=>{const f=F[i],{op,s0,s1}=f,c0=op[0],n=+op.slice(1)||0,e=ez(t),D=Math.min(2.5,window.devicePixelRatio||1),w=Math.round(cv.clientWidth*D)||W,h=Math.round(w*(view.ratio||.72));if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+   const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);const k=Math.max(w/W,Math.min(h/HH,w/W*1.35)),K=Math.min(w/W*1.3,h/HH>w/W?Math.min(h/HH,w/W*1.25):w/W);c.save();const sc=h<w*.72?Math.min(w/W,h/(HH*.92)):K;c.translate(w/2,h/2);c.scale(view.left?-sc:sc,sc);c.translate(-W/2+(view.left?0:0)-(sc>w/W?-(W/2-X0)*.4:0),-HH/2);
+   const a=s0.pose,b=s1.pose,lp=(A,Bp,q)=>({x:mx(A.x,Bp.x,q),y:mx(A.y,Bp.y,q),a:mx(A.a,Bp.a,q)});let P=lp(a,b,e),ins=null,H=s1.hole;
+   if(c0=='I'){if(s0.ins){P=lp(a,b,e);ins=H}else{const m=inP(H,H.post?-90:-46);if(t<.5)P=lp(a,m,ez(t,0,.5));else{P=lp(m,b,ez(t,.5,1));ins=H}}}
+   if(c0=='Y'&&s1.ins)ins=H;
+   if(c0=='U'){const m=inP(H,H.post?-70:-44);if(t<.5){P=lp(a,m,ez(t,0,.5));ins=H}else P=lp(m,b,ez(t,.5,1))}
+   const rmN=c0=='T'?n:c0=='X'?1:0;
+   if(c0=='T'){const dd=S1+Math.min(GAP,170/Math.max(1,s0.loops.length-1))*(n-1)+44,m={x:loc(a,dd,0)[0],y:loc(a,dd,0)[1],a:a.a};P=t<.5?lp(a,m,ez(t,0,.5)):lp(m,b,ez(t,.55,1))}
+   if(c0=='X'){const m=inP(H,-150);if(t<.55){P=lp(a,m,ez(t,0,.55));ins=H}else P=lp(m,b,ez(t,.58,1))}
+   if(c0=='W'||c0=='Y'){P={...P,y:P.y-5*Math.sin(t*Math.PI)}}
+   flow+=.0;
+   const swing=(c0=='W'||c0=='Y'||c0=='D')?Math.sin(t*Math.PI):0,Gp=[X0-196,Math.min(P.y+26,Q.y0-54)-swing*26],TC=C[s1.col],late=ez(t,.52,.86);
+   // what is on the hook
+   const loops=[],gone=[];const R0=s0.loops,R1=s1.loops,sIn=ins||c0=='I'||s0.ins?1:0,S=(j,N,pz)=>S1+Math.min(GAP,170/Math.max(1,N-1))*(N-1-j)+pz;
+   const pad=(s,q)=>s.ins?64:0,pz=mx(pad(s0),pad(s1),c0=='I'?ez(t,.2,.6):c0=='U'?ez(t,.45,.8):e);
+   if(rmN){R0.forEach((l,j)=>{const N=R0.length;if(j<N-rmN)loops.push({...l,s:mx(S(j,N,pz),S(j,R1.length,pz),late),o:l.o});else gone.push({...l,s:S(j,N,0)})})}else R0.forEach((l,j)=>{const m=R1[j];if(m)loops.push({...m,s:mx(S(j,R0.length,pz),S(j,R1.length,pz),c0=='U'?ez(t,.5,.95):c0=='W'?ez(t,.55,1):e),o:l.o&&m.o?mp(l.o,m.o,e):m.o})});
+   const made=(c0=='U'||c0=='T'||c0=='X')?R1[R1.length-1]:null,catE=c0=='Y'?t:c0=='W'?t:s0.cat?1:0;
+   if(made&&t>=.5&&c0!='X'||made&&t>=.6)loops.push({...made,s:mx(2,S1,ez(t,.55,.95)),fresh:1});
+   // strand from the last fixed point to the hook, the yarn over, and the working yarn to the ball
+   const last=R0[R0.length-1],E0=c0=='N'||c0=='L'?mp(s0.E||[0,0],s1.E||[0,0],e):s0.E||(last?loc(P,(c0=='W'?S(R0.length-1,R0.length+1,pz)*1:S(R0.length-1,R0.length,pz))-8,16):[X0,Q.y0]);
+   const far=g=>[[mx(g[0],-70,.45),g[1]-6],[-70,g[1]+16]],tailB=[],tailF=[],catB=[],catF=[];
+   const over=(q,s)=>{const L_=(x,y)=>loc(P,s+x,y);if(q<.45){const k=ez(q,0,.45),m=mp(L_(-6,26),L_(-8,-34),k);tailB.push([E0,m,Gp,...far(Gp)])}else{const k=ez(q,.45,1),en=mp(L_(-22,-26),L_(-3,15),k),md=mp(L_(-6,-24),L_(7,1),k);catB.push([E0,L_(8,3),L_(1,-15)]);catF.push([L_(1,-15),md,en]);const v=[en,mp(en,Gp,.45),Gp,...far(Gp)];(q<.8?catF:tailB).push(v)}};
+   if(c0=='W')over(t,mx(4,S1,ez(t,.6,1)));else if(c0=='Y')over(t,2);
+   else if(made&&(t<.5||c0=='X'&&t<.6)){over(1,2);if(c0=='U'||c0=='X'){const z=loc(P,0,0),hh=[H.x,H.y],pass=(z[0]-hh[0])*Math.cos(P.a)+(z[1]-hh[1])*Math.sin(P.a)>4;if(pass){catB.length=0;tailB.length=0;catB.push([[hh[0]+7,hh[1]],loc(P,8,5),loc(P,1,-15)]);catF.length=0;catF.push([loc(P,1,-15),loc(P,7,1),loc(P,-3,15),[hh[0]-6,hh[1]]]);tailB.push([hh,[hh[0]-34,Q.y0-34],Gp,...far(Gp)])}}}
+   else{const E=made?s1.E:c0=='C'?s0.E||E0:c0=='I'&&!s0.ins&&last&&last.k=='wrap'?E0:(c0=='N'||c0=='L')?E0:s1.E||E0;if(!(c0=='R'))tailB.push([E,[mx(E[0],Gp[0],.45),mx(E[1],Gp[1],.45)+(E[1]>Gp[1]+60?-10:12)],Gp,...far(Gp)])}
+   // ---- paint, back to front ----
+   const clip=(H,side)=>{const x=Math.cos(P.a),y=Math.sin(P.a),B=1500,o=side*1;c.beginPath();const p=(u,v)=>[H.x+x*u-y*v,H.y+y*u+x*v];const q=[p(0,-B),p(o*B,-B),p(o*B,B),p(0,B)];q.forEach((r,i)=>i?c.lineTo(r[0],r[1]):c.moveTo(r[0],r[1]));c.closePath();c.clip()};
+   const hook=()=>{c.save();c.translate(P.x,P.y);c.rotate(P.a);hookArt(c);c.restore()};
+   const mv=c0=='N'&&!Q.ringy?e*U:0,see=L.id=='loop'?.4:1;
+   const dang=(x,q)=>{const y=Q.y0+26,k=ez(q),l=150*k;yarn(c,[[x+10,y-16],[x+24,y+l*.35],[x+20,y+l*.85],[x,y+l],[x-20,y+l*.85],[x-22,y+l*.35],[x-10,y-16]],C[0])};
+   s1.dang.forEach((x,j)=>{const nw=j>=s0.dang.length;dang(c0=='N'?mx(s0.dang[j],x,e):x,nw?t:1)});
+   if(s1.old){const q=c0=='C'?ez(t,.1,.75):1,E=s0.E||s1.E,x0=(c0=='N'?0:0);const O=s1.oldE||(s1.oldE=c0=='C'?E:s0.oldE)||E;if(c0=='N'){s1.oldE=[ (s0.oldE||E)[0]+U,(s0.oldE||E)[1]]}else if(!s1.oldE)s1.oldE=s0.oldE;const z=c0=='N'?mp(s0.oldE||E,s1.oldE,e):s1.oldE||E;const A=[z,mp([mx(z[0],Gp[0],.45),mx(z[1],Gp[1],.45)],[z[0]+4,z[1]+70],q),mp(Gp,[z[0]+30,z[1]+150],q),mp([-70,Gp[1]],[z[0]+70,HH+60],q)];yarn(c,A,C[0])}
+   const tq=c0=='C'?ez(t,.45,1):1;tailB.forEach(p=>{if(c0=='C'){const d=(1-tq)*340;p=p.map((v,j)=>[v[0]-(j?d*.6:0),v[1]-(j?d*.5:0)])}if(c0!='C'||t>.42)yarn(c,p,TC,YW,c0=='C'?ez(t,.42,.55):1)});
+   if(ins){c.save();clip(ins,-1);catB.forEach(p=>yarn(c,p,TC));hook();catF.forEach(p=>yarn(c,p,TC));c.restore()}
+   if(L.base=='row'){const paint=c=>{row(c,Q.y0+HT.sc+6,((U/2+mv)%U),B);row(c,Q.y0,mv%U,B);if(L.mode=='layers')row(c,Q.y0+22,mv%U,G2)};if(see<1){const o=draw.o=draw.o||document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d');q.setTransform(c.getTransform());paint(q);c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=see;c.drawImage(o,0,0);c.restore()}else paint(c)}
+   // ring
+   if(s1.ring){const r=mx(s0.ring?s0.ring.r:62,s1.ring.r,e),x=X0,y=Q.y0+r,q=c0=='R'?ez(t,.05,.95):1,A=[],N=30;for(let j=0;j<=N;j++){const an=(-52-388*(j/N))*Math.PI/180;A.push([x+Math.cos(an)*r,y+Math.sin(an)*r])}const tl=[[x+150,HH+30],[x+118,y+150],[x+Math.max(r+22,46),y+40]];let A2=[...tl,...A];if(c0=='R'){const ln=A2.map((_,j)=>[x+230-j*17,y+58+Math.sin(j*.45)*9]);A2=A2.map((v,j)=>mp(ln[j],v,ez(q,j/A2.length*.5,.5+j/A2.length*.5)));const en=A2[A2.length-1];yarn(c,[en,mp([en[0]-90,en[1]+8],[en[0]-70,en[1]-44],q),mp([-70,en[1]+6],[Gp[0]-40,Gp[1]],q),[-80,mx(en[1]+20,Gp[1]+10,q)]],TC)}yarn(c,A2,TC)}
+   // stitches already made
+   const put=(q,al,g)=>{if(q.up){c.save();if(q.ang){const r=s1.ring.r;c.translate(X0,Q.y0+(s1.ring?mx(s0.ring.r,s1.ring.r,e):62));c.rotate(q.ang*Math.PI/180);c.translate(-X0,-(Q.y0+62))}yarn(c,[[X0+5,Q.y0+20],[X0+12,Q.y0-12],[X0,Q.y0-32],[X0-12,Q.y0-12],[X0-5,Q.y0+20]],C[q.c],YW,al);c.restore();return}
+    if(Q.ringy&&q.ang!=null){const r0=s0.ring.r,r=mx(r0,s1.ring.r,e);c.save();c.translate(X0,Q.y0+r);c.rotate(q.ang*Math.PI/180);c.translate(-X0,-(Q.y0+r)+(0));const z={...q,yb:Q.y0+Math.min(24,r*.4),yt:q.yt};art(c,q.k,z,C[q.c],al,g);c.restore()}else art(c,q.k,q,C[q.c],al,g)};
+   const N0=s0.st.length,keepN=s1.st.length-(c0=='T'||c0=='X'?s1.st.length-N0:0);
+   s1.st.forEach((q,j)=>{if(j>=N0&&(c0=='T'||c0=='X'))return;let o=s0.st[s0.st.length-s1.st.length+j]||q;if(c0!='N')o=s0.st[j]||q;const z={...q};if(c0=='N'||c0=='L'){z.xb=mx(o.xb,q.xb,e);z.xt=mx(o.xt,q.xt,e);if(q.xb2)z.xb2=mx(o.xb2,q.xb2,e);if(Q.ringy)z.ang=mx(o.ang||0,q.ang||0,e)}put(z,1,1)});
+   const fin=s1.st.length>N0;s0.cur.forEach(q=>{if(fin||L.spread)art(c,q.k,q,C[q.c],fin?1-ez(t,.52,.7):1);else if(!s1.cur.length||c0!='T')art(c,q.k,q,C[q.c],1)});
+   if(!fin)s1.cur.slice(L.spread?s0.cur.length:0).forEach(q=>{const o=!L.spread&&s0.cur[0];art(c,q.k,{...q,p:mx(o?o.p:0,q.p,late),lv:late>.6?q.lv:q.lv-1},C[q.c],o?1:ez(t,.56,.66))});
+   if(fin&&t>.5)s1.st.slice(N0).forEach(q=>{const g=ez(t,.52,.9);put({...q,p:q.k=='sc'||q.k=='dc'||q.k=='tr'||q.k=='hdc'?mx(.55,1,ez(t,.5,.72)):null},ez(t,.5,.68),g)});
+   // loops on the hook: back halves, hook, front halves
+   const org=l=>l.k=='wrap'?null:l.k=='hole'?[[l.o[0]+l.w,l.o[1]],[l.o[0]-l.w,l.o[1]]]:l.k=='post'?[[l.o[0]+9,l.o[1]],[l.o[0]-9,l.o[1]]]:[[l.o[0]+7,l.o[1]+3],[l.o[0]-3,l.o[1]+1]],
+    side=(l,PP,q=0)=>{const o=org(l),f=ringF(PP,l.s),b=ringB(PP,l.s);let A=o?[o[0],mp(o[0],f[0],.6),...f]:[...f],Z=o?[...b,mp(b[2],o[1],.4),o[1]]:[...b];if(q){const m=l.o?[mx(X0+s0.tx,l.o[0],.3),Q.yt+20]:[X0,Q.yt+34],u=p=>mp(p,m,q*.8);A=A.map(u);Z=Z.map(u)}return[A,Z]};
+   const col=l=>C[l.c],gq=ez(t,.5,.78),live=loops.map(l=>[l,...side(l,P)]),dead=gone.map(l=>[l,...side(l,a,gq)]);
+   dead.forEach(([l,,z])=>yarn(c,z,col(l),YW,1-ez(t,.58,.78)));live.forEach(([l,,z])=>yarn(c,z,col(l)));
+   if(ins){c.save();clip(ins,1);const past=catB.length&&!s1.ins;if(past)catB.forEach(p=>yarn(c,p,TC));hook();if(past)catF.forEach(p=>yarn(c,p,TC));c.restore()}else{catB.forEach(p=>yarn(c,p,TC));hook()}
+   live.forEach(([l,z])=>yarn(c,z,col(l)));if(!ins)catF.forEach(p=>yarn(c,p,TC));dead.forEach(([l,z])=>yarn(c,z,col(l),YW,1-ez(t,.58,.78)));
+   // strands that lie over the hook
+   if(ins&&H.cover)H.cover.forEach(j=>link(c,X0+j*U,Q.y0,B,1,2));if(ins&&H.post)for(const o of[1,-1])yarn(c,[[X0+o*5,Q.y0+HT.sc+18],[X0+o*18,Q.y0+HT.sc*.5+8],[X0+o*17,Q.y0+10]],B);
+   c.restore();
+   // soft fade at the sides and bottom, so nothing is cut off
+   c.globalCompositeOperation='destination-in';let g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.13,'#000');g.addColorStop(.87,'#000');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h);g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.05,'#000');g.addColorStop(.86,'#000');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over'};
+  return{F,L,dur:F.map(f=>DUR[f.op[0]]),draw,free(){}}};
+ // ---- the small 3D hook used in build mode ----
+ const nz=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const hookMesh=()=>{const T=THREE,g=new T.Group(),m=(c,r)=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:r}),mt=m('#d9dbe6',.35),hd=m('#e0416f',.6),cyl=(r1,r2,a,b,k)=>{const c=new T.Mesh(new T.CylinderGeometry(r2,r1,b-a,20),k);c.rotation.z=-Math.PI/2;c.position.x=(a+b)/2;g.add(c)};cyl(.09,.09,-.16,.2,mt);cyl(.09,.16,.18,.45,mt);cyl(.16,.16,.45,3.4,mt);cyl(.16,.27,3.4,3.7,hd);cyl(.27,.27,3.7,8,hd);const h=new T.Mesh(new T.SphereGeometry(1,20,14),mt);h.scale.set(.28,.165,.165);h.position.x=-.3;g.add(h);const e=new T.Mesh(new T.SphereGeometry(.27,16,12),hd);e.position.x=8;g.add(e);return g};
+ const place=(m,P)=>{const T=THREE,d=nz(P.d),k=d[1],u=nz([-d[0]*k,1-d[1]*k,-d[2]*k]),f=cr(d,u),M=new T.Matrix4().makeBasis(new T.Vector3(...d),new T.Vector3(...u),new T.Vector3(...f));M.setPosition(...P.p);m.matrixAutoUpdate=false;m.matrix.copy(M);m.matrixWorldNeedsUpdate=true};
+ return{make,hookMesh,place}})();
+
+// ---- lessons. seq = moves (see stitchanim.js), base = row, ring or none, mode = where the hook goes, rep = [first move, moves, times]
+const DC='W I Y U Y T2 Y T2',SCS='I Y U Y T2';
+const LESSONS=[
+{id:'slip',g:'Start here',name:'Slip knot',seq:'R I Y U P13',base:'ring',sw:'',why:'Puts the first loop on your hook. Most flat projects start with one.',tip:'The loop should slide on the hook. If it won’t move, pull it looser before you start.',say:{R:'Lay the yarn in a loop, with the short tail hanging down.',I:'Push the hook through the loop.',Y:'Catch the yarn that leads to the ball.',U:'Pull it back through, so a new loop sits on the hook.',P:'Pull both ends to tighten the knot.'}},
+{id:'chain',g:'Start here',name:'Chain',ab:'ch',seq:'Y T1 N',base:'none',sw:'ch',why:'A row of loops. It’s the starting edge for flat pieces, and it lifts you up to the height of a new row.',tip:'Keep every loop the same size. Aim for loose enough that the hook fits back in.',say:{Y:'Wrap the yarn over the hook, from back to front.',T:'Pull it through the loop on the hook. That’s one chain.',N:'Slide along and do the next one.'}},
+{id:'ring',g:'Start here',name:'Magic circle',ab:'magic ring',seq:'R I Y U Y T1 '+`${SCS} N `.repeat(6)+'P30',base:'ring',rep:[6,6,6],sw:'disc',why:'Starts anything round. It pulls completely shut, so toys have no hole in the middle.',tip:'Chenille can snap when you pull it. Chain 2 and work the first round into the 2nd chain from the hook instead.',say:{R:'Lay the yarn in a circle, with the tail hanging down.',I:'Push the hook into the middle of the circle.',Y:'Yarn over: wrap the yarn over the hook.',U:'Pull up a loop.',T1:'Pull through to make 1 chain. This locks the circle and doesn’t count as a stitch.',T2:'Pull through both loops. That’s 1 single crochet in the circle.',N:'Turn the circle a little and work the next stitch beside it.',P:'Pull the tail. The circle closes up tight.'}},
+{id:'sl',g:'Basic stitches',name:'Slip stitch',ab:'sl st',seq:'I Y X N',base:'row',sw:'sl',why:'The flattest stitch. It joins rounds, moves you along without adding height, and makes a firm edge.',tip:'Keep it loose. Tight slip stitches are hard to work into later.',say:{X:'Pull straight through the stitch and the loop on the hook, in one go.'}},
+{id:'sc',g:'Basic stitches',name:'Single crochet',ab:'sc',seq:SCS+' N',base:'row',sw:'sc',why:'Short and dense, so stuffing can’t show through. It’s the base of almost every crochet toy.',tip:'Put a marker in the first stitch of each round. In a spiral it’s the only way to see where a round starts.'},
+{id:'hdc',g:'Basic stitches',name:'Half double crochet',ab:'hdc',seq:'W I Y U Y T3 N',base:'row',sw:'hdc',why:'Taller and softer than single crochet. Good for floppy toys, ears and hats.',tip:'Pull up the loop a little taller than feels natural. It makes pulling through 3 loops much easier.'},
+{id:'dc',g:'Basic stitches',name:'Double crochet',ab:'dc',seq:DC+' N',base:'row',sw:'dc',why:'Twice as tall as single crochet and full of drape. Used for ruffles, shells, blankets and granny squares.',tip:'Count loops out loud: 3 on the hook, then 2, then 1.'},
+{id:'tr',g:'Basic stitches',name:'Treble crochet',ab:'tr',seq:'W W I Y U Y T2 Y T2 Y T2 N',base:'row',sw:'tr',why:'The tallest of the everyday stitches. It makes lacy, open fabric.',tip:'Hold the two wraps with a fingertip so they don’t slide off as you insert the hook.'},
+{id:'inc',g:'Shaping',name:'Increase',ab:'inc',seq:SCS+' L '+SCS,lead:SCS+' N',base:'row',sw:'inc',why:'Two stitches in the same place. It makes a piece wider or a circle grow flat.',tip:'It works with any stitch: 2 half doubles or 2 doubles in one place is still an increase.',say:{L:'Now go back into the same stitch you just used.'},end:'Two stitches now sit in one. That’s an increase.'},
+{id:'invdec',mode:'front2',g:'Shaping',name:'Invisible decrease',ab:'dec',seq:'I0 I1 Y U Y T2',lead:SCS+' N',base:'row',sw:'dec',why:'Turns 2 stitches into 1 without a lump or a gap. The best decrease for toys.',tip:'Swing the hook down and across to catch the second front loop, like scooping.',say:{I0:'Slip the hook under the front loop only of the next stitch.',I1:'Without wrapping, slip it under the front loop of the stitch after that too.',U:'Pull up a loop through both front loops together.'},end:'Two stitches became one, with no gap.'},
+{id:'dec',mode:'two',g:'Shaping',name:'Standard decrease',ab:'sc2tog',seq:'I0 Y U I1 Y U Y T3',lead:SCS+' N',base:'row',sw:'dec',why:'Joins 2 stitches into 1. Use it in flat rows, such as ears, where both sides show.',tip:'Don’t finish the first stitch. Both loops stay on the hook until the end.',say:{I0:'Insert the hook in the next stitch.',I1:'Leave that loop on the hook and insert it in the stitch after.'},end:'Two stitches became one.'},
+{id:'blo',mode:'back',g:'Texture',name:'Back loop only',ab:'BLO',seq:SCS+' N',base:'row',sw:'blo',why:'Leaves the front loop free as a raised ridge. Used for trunk wrinkles, sharp folds at the sole of a foot, and stretchy ribbing.',tip:'The free front loops are useful later: you can work a ruffle straight into them.',say:{I:'Push the hook under the back loop only. The front loop stays free.'}},
+{id:'fp',mode:'post',g:'Texture',name:'Front post double crochet',ab:'FPdc',seq:DC+' N',base:'row',sw:'fp',why:'Works around the body of the stitch below, so it stands out from the fabric. Makes ribs and cables.',tip:'Go in from the front, behind the post, and out to the front again.',say:{I:'Take the hook in from the front, behind the post of the stitch below, and out to the front.',U:'Pull the loop back round the post.'}},
+{id:'bobble',g:'Texture',name:'Bobble',ab:'BO',seq:'W I Y U Y T2 '.repeat(5)+'Y T6 N',lead:SCS+' N',base:'row',spread:1,rep:[0,6,5],sw:'bobble',why:'Five half-finished doubles gathered at the top into a round bump. Makes toes, noses and spots with no sewing.',tip:'If it pops to the wrong side, push it through with a fingertip.',say:{T2:'Pull through 2 loops and stop there. One loop stays on the hook each time.',T6:'Pull through all 6 loops at once. The bump pops forward.',I:'Insert the hook in the same stitch each time.'}},
+{id:'puff',g:'Texture',name:'Puff stitch',ab:'puff',seq:'W I Y U '.repeat(4)+'Y T9 N',lead:'W I Y U Y T3 N',base:'row',rep:[0,4,4],sw:'puff',why:'A soft, cloud-like lump made from tall loops.',tip:'Chain 1 straight after to lock it. Pull every loop up to the same height.',say:{I:'Insert the hook in the same stitch each time.',U:'Pull up a tall, loose loop.',T9:'Pull through all 9 loops at once.'}},
+{id:'loop',g:'Texture',name:'Loop stitch',ab:'loop st',seq:'I D Y U Y T2 N',base:'row',sw:'loop',why:'Leaves a long loop on the far side of the fabric. Makes manes, fleece and fur.',tip:'The fabric is see-through here, so you can watch the loop form behind it. Use a finger or a strip of card to keep them even.',say:{D:'Hold a long loop of yarn over your finger at the back.',Y:'Catch the yarn behind your finger.'}},
+{id:'shell',bare:1,g:'Edges',name:'Shell',ab:'shell',seq:[1,2,3,4].map(()=>DC+' L5').join(' ')+' '+DC,base:'row',rep:[0,9,5],sw:'shell',why:'Five doubles fanned out of one stitch. A row of them makes scalloped ears, collars and coasters.',tip:'Skip 2 stitches before and after, so the shell can lie flat.',say:{L:'Go back into the same stitch. The fan opens to make room.',I:'Insert the hook in the same stitch each time.'}},
+{id:'ruffle',g:'Edges',name:'Ruffle',ab:'2 dc in each',seq:DC+' L '+DC,lead:DC+' N',base:'row',sw:'ruffle',why:'Work 2 doubles in every stitch. There’s twice as much edge as space, so it has to ripple.',tip:'For a softer wave, put 2 in every other stitch instead.',say:{L:'Go back into the same stitch and do it again.'},end:'Do this all the way along and the edge starts to ripple.'},
+{id:'colour',g:'Finishing',name:'Change colour',seq:'I Y U C Y T2 N '+SCS+' N',base:'row',sw:'stripe',why:'Swap colours one step early, so the new colour sits cleanly on the next stitch.',tip:'Always change on the last pull-through of the stitch before.',say:{C:'Stop with 2 loops on the hook. Drop the old yarn and pick up the new one.',Y2:'Yarn over with the new colour.'},end:'The next stitch is fully in the new colour.'},
+{id:'join',mode:'layers',g:'Finishing',name:'Crochet a piece in',seq:SCS+' N',base:'row',holes:[{x:0,y:-.2,zb:-.32,zf:.9}],sw:'',why:'Hold a leg or ear against the work and stitch through both. No sewing, and it swings like a hinge.',tip:'Press the piece flat first, and pin it so the stitches stay lined up.',say:{I:'Push the hook through the front piece and the fabric behind it.',U:'Pull the yarn back through both layers.'}}];
+const LES=Object.fromEntries(LESSONS.map(l=>[l.id,l]));
+const TERMS={slip:['Slip knot','Slip knot'],chain:['Chain (ch)','Chain (ch)'],ring:['Magic circle (magic ring)','Magic circle (magic ring)'],sl:['Slip stitch (sl st)','Slip stitch (sl st)'],sc:['Single crochet (sc)','Double crochet (dc)'],hdc:['Half double crochet (hdc)','Half treble (htr)'],dc:['Double crochet (dc)','Treble (tr)'],tr:['Treble crochet (tr)','Double treble (dtr)']};
+const UKM={'half double crochet':'half treble','half double':'half treble','single crochet':'double crochet','double crochet':'treble crochet','treble crochet':'double treble crochet','fpdc':'FPtr','sc2tog':'dc2tog','hdc':'htr','sc':'dc','dc':'tr','tr':'dtr','doubles':'trebles'},UKR=/\b(half double crochet|half double|single crochet|double crochet|treble crochet|fpdc|sc2tog|hdc|sc|dc|tr|doubles)\b/gi,toUK=t=>t.replace(UKR,m=>{const u=UKM[m.toLowerCase()];return m[0]==m[0].toUpperCase()&&m[0]!=m[0].toLowerCase()?u[0].toUpperCase()+u.slice(1):u});
+// what to say for each move
+const caption=(L,F,i)=>{const f=F[i],op=f.op,c=op[0],y=L.say||{},nth=F.slice(0,i+1).filter(q=>q.op[0]==c).length,own=y[c+nth]&&c=='Y'?y[c+nth]:y[op]||y[c];if(own&&!(c=='U'))return own;const n=f.n,left=n==1?'1 loop':n+' loops';
+ if(c=='W')return'Yarn over: wrap the yarn over the hook before you go in.';if(c=='I')return'Insert the hook under both top loops of the next stitch.';if(c=='Y')return'Yarn over and catch it with the hook.';if(c=='U')return(own||'Pull the yarn back through to the front.')+` You have ${left} on the hook.`;
+ if(c=='T'){const k=+op.slice(1);return n==1?`Pull through ${k==2?'both':'all '+k} loops. That’s the whole stitch.`:`Pull through ${k} loops. ${n} left on the hook.`}if(c=='N')return'Move on to the next stitch.';return''};
+
+// ---- projects. Each returns the same shape, so the app can show, colour and build any of them (see SKILL.md)
+const BODY=['Body',[['Soft grey','#9ba1b5'],['Baby blue','#86b3dc'],['Lavender','#b39ddb'],['Ocean blue','#2f78ad'],['Warm brown','#a98467']]],EARS=['Ears',[['Pink','#f294aa'],['Peach','#f7b48f'],['Cream','#efe0c2'],['Mint','#8fd3bd'],['Same as body',null]]],DETAILS=['Details',[['Pink','#f294aa'],['Coral','#f2705f'],['Cream','#efe0c2'],['Sunny yellow','#f4c542'],['Teal','#3a9b9b']]];
+const EAREDGE={standing:['7','28'],floppy:['7','28']};
+const PROJECTS=[
+(()=>{ // a first project: flat, quick, uses dc
+const OPT={edge:'shell'},SW=5.6;
+const PT={main:{t:'Coaster',n:[12,24,36,36],blo:[],note:{1:'The chain 3 counts as your first stitch in every round.',3:'It should lie flat. If it cups, your stitches are too tight.',4:''}}};
+const variant=()=>{const P=PT.main;P.txt=['Make a magic ring. Chain 3, 11 dc into the ring. Slip stitch to the top of the chain 3.','Chain 3, dc in the same stitch, then 2 dc in each stitch around. Slip stitch to join.','Chain 3, 2 dc in the next stitch, *dc in the next, 2 dc in the next* 11 times. Slip stitch to join.'];
+ if(OPT.edge=='shell'){P.n=[12,24,36,36];P.txt[3]='*Skip 2, 5 dc in the next stitch, skip 2, slip stitch in the next* 6 times.';P.note[4]='Skipping stitches leaves room for each shell to fan out.'}
+ else if(OPT.edge=='ruffle'){P.n=[12,24,36,72];P.txt[3]='Chain 3, dc in the same stitch, then 2 dc in each stitch around. Slip stitch to join.';P.note[4]='Too many stitches for the space, on purpose. That’s what makes it ripple.'}
+ else{P.n=[12,24,36];P.txt.length=3;P.note[4]=''}};
+const rtext=(k,i)=>PT.main.txt[i-1],rep=(n,k)=>Array(k).fill(n),rops=(k,i)=>i==1?rep('t',12):i==2?rep('i',12):i==3?rep(['t','i'],12).flat():OPT.edge=='shell'?rep(['t','t','t','t','t','l'],6).flat():rep('i',36);
+const build=()=>{const{V,part,rev,shells,ruffle,ringBase,wool,T}=Yarn,r=rev([[12,'dc'],[24,'dc'],[36,'dc']],SW,SW,()=>({c:V(0,0,0),T:V(0,-1,0),U:V(1,0,0)}),{flat:1}),b=ringBase(V(0,0,0),36*SW/6.28318,V(0,1,0),0,360,-1);let st=r.st,ends=r.ends;
+ if(OPT.edge!='plain'){const e=OPT.edge=='shell'?shells(b,6,SW*1.5,SW,{spread:1.15}):ruffle(b,[[72,'dc']],SW,SW,14);st=st.concat(e.st);ends=[...ends,st.length]}
+ const p=part('main',{0:0}&&st,ends,q=>q>2?2:q%2?1:0,{mat:wool(.34,.3),hairs:3,len:2.4,fuzz:.4,fat:1});p.ex=[0,0,0];const g=new T.Group();g.add(p.g);return{ps:[p],g,by:n=>p,box:p.box}};
+return{id:'coaster',title:'Scalloped coaster',level:'First project',blurb:'Flat, quick and forgiving. You learn the magic ring, double crochet, increases and shells in about four rounds.',size:'About 12 cm across',
+ mats:['Worsted cotton: about 15 m','4 mm hook','Yarn needle'],learn:['ring','chain','dc','inc','shell','sl'],
+ sw:[['Middle',[['Coral','#ee8a72'],['Blue','#86b3dc'],['Lilac','#b39ddb'],['Yellow','#f4c542']]],['Second round',[['Cream','#f3e6c8'],['Pink','#f2a3b5'],['Teal','#4aa39d'],['White','#f1f1ee']]],['Edge',[['Teal','#3f9a8f'],['Pink','#ee8ba3'],['Yellow','#f4c542'],['Navy','#355877']]]],pal:c=>c,
+ opts:[['edge','Edge',[['shell','Shells'],['ruffle','Ruffle'],['plain','Plain']]]],OPT,PT,variant,rtext,rops,build,pieces:()=>['main'],view:{yaw:-.3,pitch:.95,zoom:1.35},pv:{main:[-.3,.95]},yarnOf:(k,i)=>i==1||i==3?'Middle colour':i==2?'Second colour':'Edge colour',steps:()=>[['Finish it','Fasten off and weave in the ends on the back. To make it lie flat, dampen it, pin it into shape and let it dry.',()=>1,()=>0,[-.3,.9]]]}})(),
+(()=>{
+// ---- 1. smooth sculpture: blended shapes in mm. x is mirrored, y is up, z is forward ----
+const mn=Math.min,mx=Math.max,hyp=Math.hypot;
+const smin=(a,b,k)=>{const h=mx(k-Math.abs(a-b),0)/k;return mn(a,b)-h*h*k*.25};
+const ell=(p,c,r)=>{const x=p[0]-c[0],y=p[1]-c[1],z=p[2]-c[2],a=hyp(x/r[0],y/r[1],z/r[2]),b=hyp(x/r[0]**2,y/r[1]**2,z/r[2]**2);return b<1e-6?-mn(...r):a*(a-1)/b};
+const cone=(p,a,b,ra,rb)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],q=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],t=mx(0,mn(1,(q[0]*d[0]+q[1]*d[1]+q[2]*d[2])/(d[0]**2+d[1]**2+d[2]**2)));return hyp(q[0]-d[0]*t,q[1]-d[1]*t,q[2]-d[2]*t)-(ra+(rb-ra)*t)};
+const FL=4; // floor: everything rests on it and flattens a little
+const TRK=[[0,48,88,27],[1,33,112,21.5],[5,24,134,18.5],[16,20.5,153,16.6],[33,19.5,164,15.6],[50,19.5,162,14.8]];
+const bodyS=p=>{const q=[Math.abs(p[0]),p[1],p[2]];return smin(ell(q,[0,43,-48],[57,42,62]),ell(q,[0,45,-74],[55,44,45]),18)};
+const headS=p=>{const q=[Math.abs(p[0]),p[1],p[2]];let d=smin(ell(q,[0,57,48],[54,53,47]),ell(q,[0,74,52],[41,34,36]),16),t=1e9;for(let i=0;i<TRK.length-1;i++){const a=TRK[i],b=TRK[i+1];t=smin(t,cone(p,a,b,a[3],b[3]),4)}return smin(d,t,20)};
+const mainS=p=>mx(smin(bodyS(p),headS(p),30),FL-p[1]);
+// limbs: soft tubes, wide foot to flat hinge. centre lines run from the sole to the body
+const LIMB=[[[119,26,-4],[106,25,-5],[86,21,-7],[66,26,-8],[46,34,-8]],[[116,26,-112],[103,25,-108],[84,21,-100],[64,26,-93],[44,34,-88]]],LR=[24.5,23.5,17.5,17,16.5];
+const limbS=i=>p=>{let t=1e9;for(let k=1;k<4;k++)t=smin(t,cone(p,LIMB[i][k],LIMB[i][k+1],LR[k],LR[k+1]),6);return mx(t,FL-p[1])};
+const allS=mainS,bS=mainS,hS=mainS;
+const grad=(f,p,e=.4)=>{const g=[0,1,2].map(i=>{const a=p.slice(),b=p.slice();a[i]+=e;b[i]-=e;return f(a)-f(b)}),l=hyp(...g)||1;return g.map(v=>v/l)};
+// ray from c along e; first way out, or outermost surface when far is set
+const hit=(f,c,e,far,max=150)=>{const P=t=>[c[0]+e[0]*t,c[1]+e[1]*t,c[2]+e[2]*t];if(far){let t=far;for(let i=0;i<60;i++){const d=f(P(t));if(d<.05)break;t-=mx(d*.8,.05);if(t<0)return 0}return t}let t=0;for(let i=0;i<70;i++){const d=f(P(t));if(d>-.05)break;t+=mx(-d*.8,.05);if(t>max)return max}return t};
+// slice: ring of M surface points round c, in the plane of U and W
+const M=96,ringPts=(f,c,U,W,far,max)=>Array.from({length:M},(_,i)=>{const a=i/M*2*Math.PI,e=[0,1,2].map(k=>U[k]*Math.cos(a)+W[k]*Math.sin(a)),t=hit(f,c,e,far,max);return[0,1,2].map(k=>c[k]+e[k]*t)});
+const dst=(a,b)=>hyp(a[0]-b[0],a[1]-b[1],a[2]-b[2]),arc=R=>R.reduce((s,p,i)=>s+dst(p,R[(i+1)%R.length]),0),gap=(A,B)=>A.reduce((s,p,i)=>s+dst(p,B[i]),0)/A.length;
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=v=>{const l=hyp(...v)||1;return v.map(x=>x/l)};
+const spline=P=>{const o=[],cr=(p0,p1,p2,p3,t)=>[0,1,2].map(i=>.5*(2*p1[i]+(p2[i]-p0[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t*t+(3*p1[i]-p0[i]-3*p2[i]+p3[i])*t**3));for(let i=0;i<P.length-1;i++)for(let k=0;k<20;k++)o.push(cr(P[i-1]||P[i],P[i],P[i+1],P[i+2]||P[i+1],k/20));o.push(P[P.length-1]);let s=0;const S=[0];for(let i=1;i<o.length;i++){s+=dst(o[i],o[i-1]);S.push(s)}
+ return{len:s,at:q=>{let i=1;while(i<S.length-1&&S[i]<q)i++;const f=mx(0,mn(1,(q-S[i-1])/(S[i]-S[i-1]))),A=o[mx(0,i-4)],B=o[mn(o.length-1,i+4)],d=dst(A,B);return{c:o[i-1].map((v,k)=>v+(o[i][k]-v)*f),T:A.map((v,k)=>(B[k]-v)/d)}}}};
+// one centre line: trunk tip, head, neck, body, rump
+const CL=(()=>{const t=TRK.slice().reverse().map(v=>v.slice(0,3)),a=t[0],b=t[1],L=dst(a,b);return spline([a.map((v,i)=>v+(v-b[i])/L*14.6),...t,[0,54,68],[0,55,44],[0,48,6],[0,44,-40],[0,45,-84],[0,45,-118.6]])})();
+const frame=T=>{const U=unit(cross([0,1,0],T));return[U,cross(T,U)]};
+const calm=(R,c)=>{const t=R.map(p=>dst(p,c));return R.map((p,i)=>{const w=[];for(let k=-9;k<=9;k++)w.push(t[(i+k+M)%M]);w.sort((a,b)=>a-b);const q=mn(t[i],w[9]*1.15)/t[i];return p.map((v,k)=>c[k]+(v-c[k])*q)})};
+const mainRing=s=>{const{c,T}=CL.at(s),[U,W]=frame(T);return calm(ringPts(mainS,c,U,W),c)};
+// limb ring; the last stretch is pressed flat so it can be crocheted into the body and swing like a hinge
+const LC=LIMB.map(spline),limbRing=i=>s=>{const{c,T}=LC[i].at(s),[U,W]=frame(T),R=calm(ringPts(limbS(i),c,U,W,0,40),c),L=LC[i].len,f=mx(0,mn(1,(s-L+44)/40)),k=f*f*(3-2*f);return R.map(p=>{const d=p.map((v,j)=>v-c[j]),u=d[0]*U[0]+d[1]*U[1]+d[2]*U[2],w=d[0]*W[0]+d[1]*W[1]+d[2]*W[2];return c.map((v,j)=>v+U[j]*u*(1-.74*k)+W[j]*w*(1+.42*k))})};
+// ---- 2. the plan ----
+const rep=(n,k)=>Array(k).fill(n);
+const HS=[0.5,5.1,12.7,20.9,29.2,37.8,46.2,54.5,62.8,71,79.3,87.6,95.7,104,111.7,122.3,132.9,143,154,166.1,178.3,189.7,200.2,211.7,223.9,235.4,247.1,259.3,271.6,284.1,296.4,308.3,318.8,327.3,333.4],
+ HN=[6,9,...rep(12,7),15,15,15,18,18,18,24,30,36,39,42,39,36,30,27,30,33,36,39,39,39,39,36,30,24,18,9],LS=[7,15.3,27.4,40,51.8,63.5,75],SCN=15; // rounds up to SCN are sc, then hdc
+const NECK=24,CN=27,EARR=21,JF=25,JB=32;
+const PT={
+ leg:{t:'Leg',two:4,sole:4,n:[6,12,18,18,18,15,15,12,12,12],ty:['sc','sc','sc','blo','sc','hdc','hdc','hdc','hdc','hdc'],blo:[4],txt:[],note:{3:'Change to the body colour at the end of this round.',4:'The back loops make a neat edge round the sole.',6:'Hdc from here on. It’s looser than sc, which is what makes the legs floppy.',10:'Put a little stuffing in the foot only. Press the top flat and leave it open. Make all four legs before you start the body.'}},
+ eari:{t:'Ear front',two:1,rows:1,col:'Ear colour.',n:[9,11,12,13,13,12,10,8],blo:[],note:{1:'Clip a marker at the start of this row. That side stays straight and joins the head.',8:'Fasten off. This narrower end is the lower lobe.'}},
+ earo:{t:'Ear back',two:1,rows:1,n:[9,11,12,13,13,12,10,8],blo:[],note:{1:'Clip a marker at the start of this row, as for the front.',8:'Keep the yarn attached. Lay front and back together and sc through both layers round the three free sides (28). Leave the straight side open. Flip one pair, so you have a left and a right ear.'}},
+ main:{t:'Trunk, head and body',n:HN,ty:HN.map((_,i)=>i<SCN||i>34?'sc':'hdc'),blo:[5,7,9,11,13],note:{5:'Back-loop rounds make the wrinkles on the trunk.',15:'Leave the trunk nearly empty, so it flops.',16:'Change to hdc here for a softer, stretchier fabric.',26:'Sew or embroider the face now, while you can still reach inside. The last section, Put it together, shows how.',30:'Stuff the head loosely. It should squash flat in your hand.',34:'Stuff the body even more loosely than the head, mostly at the bottom.',36:'Close the last 9 stitches and hide the end.'},txt:[]},
+ tusk:{t:'Tusk',two:2,col:'White or cream worsted yarn, 4 mm hook.',n:[4],blo:[],note:{}}};
+const OPT={col:'none',ear:'plain',toe:1,eye:'sleepy',tusk:0,curve:1};
+const COL={ruffle:{t:'Neck ruffle',col:'Detail colour.',n:[CN*2,CN*3],ty:['dc','sc'],blo:[],note:{1:'It grows out of the neck, so there is nothing to sew.',2:'Fasten off and weave in the end.'},txt:['Join the yarn to a free front loop on neck round 24. Chain 2 (not counted), 2 dc in each front loop around. Slip stitch to join.',`Chain 1, *sc in the next stitch, 2 sc in the next* ${CN} times. Slip stitch to join.`]},
+ shell:{t:'Neck shells',col:'Detail colour.',n:[CN*2],ty:['dc'],blo:[],note:{1:'Each shell is 5 dc fanned out from one loop.'},txt:[`Join the yarn to a free front loop on neck round 24. *5 dc in the next loop, skip 1, slip stitch in the next* ${CN/3} times. Fasten off.`]}};
+const TUSK=PT.tusk,TW=5.6,TH=5.5,bent=i=>OPT.curve>0&&i>2&&(i-3)%(4-OPT.curve)==0;
+const tuskPlan=()=>{const L=OPT.tusk,T=TUSK;T.n=Array.from({length:L},(_,k)=>mn(8,4+Math.ceil(k/2)));T.txt=T.n.map((n,k)=>{if(!k)return'4 sc in a magic ring.';const p=T.n[k-1],up=n>p,a=Math.floor(p/2),b=p-a;if(bent(k+1))return`Sc in next ${a}, ${up?`hdc in next ${b-1}, 2 hdc in the last stitch`:`hdc in the last ${b}`}.`;return up?`Sc in next ${p-1}, increase.`:'Sc in each stitch around.'});T.note={};
+ for(let i=3;i<=L;i++)if(bent(i)){T.note[i]='Hdc is taller than sc, so the tusk bends towards the sc side. Keep that side in line as you go up.';break}T.note[L]='Leave unstuffed, with a long end for sewing.'};
+const variant=()=>{const L=PT.leg,A=PT.main;L.txt=[];if(OPT.toe){L.txt[4]='Sc in next 6, *bobble, sc in the next* 3 times, sc in the last 6.';L.note[5]='The bobbles are toenails. Use the detail colour for each one and carry the body colour behind it.'}else delete L.note[5];
+ const nk=OPT.col!='none';A.txt=[];A.txt[NECK-1]='*Hdc in next 8, decrease* 3 times'+(nk?', all in the back loops only.':'.');if(nk)A.note[NECK]='This is the neck. The free front loops hold the '+(OPT.col=='ruffle'?'ruffle':'shells')+'.';else A.note[NECK]='This is the neck.';
+ A.txt[EARR-1]='Work this round with the ears: *hdc in next 12, decrease* 3 times.';A.note[EARR]='Hold the straight side of an ear against the outside and work through the ear and the head together for about 10 stitches down each side. Leave 4 stitches between the ears on top.';
+ A.txt[JF-1]='Join the front legs: *hdc in next 8, increase* 3 times.';A.note[JF]='At each side, hold a flat leg top against the outside with the toenails facing up, and work through both leg layers and the body together for 6 stitches, straight below the ears.';
+ A.txt[JB-1]='Join the back legs: *hdc in next 11, decrease* 3 times.';A.note[JB]='Same again: 6 stitches through each back leg, in line with the front legs.';
+ if(nk)PT.col=COL[OPT.col];else delete PT.col;if(OPT.tusk){tuskPlan();PT.tusk=TUSK}else delete PT.tusk};
+const EI=[0,0,1,0,0,0,0,-1,-1],EO=[0,0,1,1,1,0,-1,-1,-1],erow=i=>i%2?[EI[i],EO[i]]:[EO[i],EI[i]];
+const styp=(k,i)=>PT[k].rows?'hdc':PT[k].ty?PT[k].ty[i-1]:'sc';
+const rtext=(k,i)=>{const P=PT[k];if(P.txt&&P.txt[i-1])return P.txt[i-1];const n=P.n[i-1],p=P.n[i-2],s0=styp(k,i)=='hdc'?'hdc':'sc',cap=t=>t[0]=='*'?'*'+t[1].toUpperCase()+t.slice(2):t[0].toUpperCase()+t.slice(1);
+ if(P.rows){if(i==1)return'Chain 11. Hdc in the 3rd chain from the hook and in each chain to the end.';const[a,z]=erow(i),nm=v=>v>0?'increase':'decrease',m=p-(a?a>0?1:2:0)-(z?z>0?1:2:0),o=[];if(a)o.push(nm(a));o.push(!a&&!z?'hdc in all '+m+' stitches':'hdc in next '+m);if(z)o.push(nm(z));return'Chain 1, turn. '+cap(o.join(', '))+'.'}
+ if(i==1)return n+' sc in a magic ring.';const d=n-p,a=Math.abs(d),B=P.blo.includes(i)?', in the back loops only':'';if(!d)return cap(`${s0} in each stitch around${B}.`);const s=p/a-(d>0?1:2);return cap((s?`*${s0} in next ${s}, ${d>0?'increase':'decrease'}* ${a} times`:d>0?'increase in every stitch':`decrease ${a} times`)+B+'.')};
+const rops=(k,i)=>{const P=PT[k],n=P.n[i-1],p=P.n[i-2];if(k=='col')return OPT.col=='shell'?rep(['t','t','t','t','t','l'],CN/3).flat():i==1?rep('t',CN*2):rep(['s','i'],CN).flat();
+ const c=styp(k,i)=='hdc'?'h':'s';if(k=='tusk'&&i>1){const a=Math.floor(p/2),u=n>p;return bent(i)?[...rep('s',a),...rep('h',p-a-(u?1:0)),...(u?['i']:[])]:[...rep('s',p-(u?1:0)),...(u?['i']:[])]}
+ if(k=='leg'&&i==5&&OPT.toe)return[...rep('s',6),'b','s','b','s','b','s',...rep('s',6)];if(i==1)return rep(c,n);
+ if(P.rows){const[a,z]=erow(i),m=p-(a?a>0?1:2:0)-(z?z>0?1:2:0);return[...(a?[a>0?'i':'d']:[]),...rep(c,m),...(z?[z>0?'i':'d']:[])]}
+ if(n==p)return rep(c,n);const d=n-p,a=Math.abs(d),s=p/a-(d>0?1:2),o=[];for(let q=0;q<a;q++)o.push(...rep(c,s),d>0?'i':'d');return o};
+// ---- 3. rebuild. palette: 0 body, 1 ears, 2 details, 3 tusks ----
+const SW=8.3,EH=SW*1.5;let RG=null;const nA=p=>grad(mainS,p);
+const rings=()=>{if(RG)return RG;const main=HS.map(mainRing),e=main[34],c=[0,1,2].map(k=>e.reduce((a,p)=>a+p[k],0)/M);main.push(e.map(p=>p.map((v,k)=>c[k]+(v-c[k])*.42-(k==2?1.6:0))));
+ const legs=[0,1].map(i=>{const r=limbRing(i),q=LS.map(s=>r(mn(s,LC[i].len))),f=q[0],{c,T}=LC[i].at(3),g=k=>f.map(p=>{const m=[0,1,2].map(j=>f.reduce((a,p)=>a+p[j],0)/M);return m.map((v,j)=>v+(p[j]-v)*k-T[j]*(k<.5?6.2:k<.8?5.4:3.6))});return[g(.2),g(.55),g(.88),...q]});
+ return RG={main,legs}};
+const buildEl=()=>{const{V,part,rev,loft,occlude,ball,strand,wool,T}=Yarn,o={mat:wool(.2,.5),hairs:8,len:4.8,fuzz:.5,fat:1.02},ps=[],add=(n,r,c,ex=[0,0,0],oo=o)=>{const p=part(n,r.st,r.ends,c,oo);p.ex=ex;p.fit=r.fit;ps.push(p);return p},R=rings(),v3=a=>V(a[0],a[1],a[2]),
+ on=(f,c,d)=>{const l=hyp(...d),e=d.map(v=>v/l),t=hit(f,c,e);return v3(c.map((v,i)=>v+e[i]*t))},nv=p=>v3(nA([p.x,p.y,p.z])),line=(c,t,U)=>s=>({c:c.clone().addScaledVector(t,s),T:t,U});
+ const hs=add('main',loft(R.main,PT.main.n.map((n,i)=>[n,PT.main.ty[i]]),SW,SW,nA,{type:r=>PT.main.blo.includes(r+1)?'blo':0}),0);
+ // legs: right side from the sculpture, left side mirrored
+ [[0,1],[0,-1],[1,1],[1,-1]].forEach(([i,m],k)=>{let L=R.legs[i];if(m<0)L=L.map(r=>r.map((_,j)=>r[(M-j)%M]).map(p=>[-p[0],p[1],p[2]]));const cs=L.map(r=>[0,1,2].map(j=>r.reduce((a,p)=>a+p[j],0)/M)),nf=p=>{const f=limbS(i),q=[p[0]*m,p[1],p[2]],s=LC[i],b=grad(limbS(i),q);let bd=1e9,bi=0;for(let z=0;z<=s.len;z+=4){const d=dst(s.at(z).c,q);if(d<bd){bd=d;bi=z}}let n=b;if(bi<3.9){n=s.at(2).T.map(v=>-v);}else if(bi>s.len-34){const c=s.at(bi).c;n=unit([(q[0]-c[0])*.2,(q[1]-c[1])*.35,(q[2]-c[2])*2.2])}return[n[0]*m,n[1],n[2]]};
+  let j0=0;{const r=L[4];let b=-1e9;const tot=arc(r);let ac=0;for(let j=0;j<M;j++){if(r[j][1]>b){b=r[j][1];j0=ac/tot}ac+=dst(r[j],r[(j+1)%M])}}const jt=Math.round(j0*18);
+  add('leg'+(k+1),loft(L,PT.leg.n.map((n,q)=>[n,PT.leg.ty[q]]),SW,SW,nf,{open:0,openEnd:1,bc:2,type:(r,j,n)=>r==4&&OPT.toe&&[-2,0,2].some(d=>(jt+d+n)%n==j)?'bobble':0}),r=>r<3?2:0,[m*52,-6,i?-26:12])});
+ // ears: soft cloth. each line leaves the head at round 21, sags under its own weight and rests on whatever is below
+ const ew=PT.eari.n,RN=ew.length,I0=ew.map((_,i)=>1-EI.slice(2,i+2).reduce((a,b)=>a+b,0)),ES=[],ecz=CL.at(HS[EARR-1]).c;
+ const GA=57,GB=41,st=.25,G0=(()=>{const g=[];for(let j=0;j<GB;j++){const b=-1+j*.25,al=(20+b/RN*92)*Math.PI/180,rd=[Math.sin(al),Math.cos(al),0];let p=(()=>{const t=hit(mainS,ecz,rd);return ecz.map((v,k)=>v+rd[k]*(t-3))})();const row=[p.slice()];const d0=unit([rd[0]*.55+.75,rd[1]*.42+.05,-.22]),gr=unit([.42,-1,-.1]);
+   for(let a=1;a<GA;a++){const t=mx(0,mn(1,(a*st-1)/7.5)),k=t*t*(3-2*t),d=unit(d0.map((v,q)=>v+(gr[q]-v)*k)),q=p.map((v,z)=>v+d[z]*st*SW);for(let z=0;z<4;z++){const e=mn(mainS(q),limbS(0)(q));if(e>=5)break;const n=grad(w=>mn(mainS(w),limbS(0)(w)),q);n.forEach((v,w)=>q[w]+=v*(5-e))}const fl=FL+4+mx(0,RN-b)*1.5;if(q[1]<fl){const dy=fl-q[1];q[1]=fl;q[0]+=dy*.7}p=q;row.push(p.slice())}g.push(row)}
+  let g2=g;for(let z=0;z<5;z++)g2=g2.map((r,j)=>r.map((p,a)=>a<2?p:[0,1,2].map(q=>(g2[mx(0,j-1)][a][q]+g2[mn(GB-1,j+1)][a][q]+g2[j][a-1][q]+g2[j][mn(GA-1,a+1)][q]+4*p[q])/8)));return g2})();
+ for(const m of[1,-1]){const s=m>0?'1':'2',ex=[m*58,40,18],P=(a,b)=>{const x=mx(0,mn(GA-1.001,a/st)),y=mx(0,mn(GB-1.001,(b+1)/.25)),i=Math.floor(x),j=Math.floor(y),f=x-i,h=y-j,q=[0,1,2].map(k=>(G0[j][i][k]*(1-f)+G0[j][i+1][k]*f)*(1-h)+(G0[j+1][i][k]*(1-f)+G0[j+1][i+1][k]*f)*h);return V(q[0]*m,q[1],q[2])};ES.push([P,I0,ew,m]);
+  const F=(a,b,off,g)=>{const e=.3,p=P(a,b),da=P(a+e,b).sub(P(a-e,b)).multiplyScalar(.5/e),db=P(a,b-e).sub(P(a,b+e)).multiplyScalar(.5/e),n=da.clone().cross(db).normalize();if(m<0)n.negate();return{p:p.addScaledVector(n,off),da,db,n:n.multiplyScalar(g)}};
+  for(const[nm,off,g,c]of[['eari',3.4,1,1],['earo',-3.4,-1,0]]){const st=[],ends=[];ew.forEach((w,i)=>{for(let q=0;q<w;q++){const j=(i%2)?w-1-q:q,z=F(I0[i]+j+.5,i+.5,off,g),u=z.db.clone().normalize().multiplyScalar(i%2?-1:1),t=u.clone().cross(z.n).normalize();st.push({p:z.p,t,u,n:z.n,w:z.da.length(),h:z.db.length(),w0:SW,h0:SW,k:'hdc'})}ends.push(st.length)});add(nm+s,{st,ends},c,[ex[0],ex[1]+g*14,ex[2]+g*8])}
+  let O=[];ew.forEach((w,i)=>O.push([I0[i],i+.5]));O.push([I0[RN-1]+2.5,RN+.1],[I0[RN-1]+ew[RN-1]-2,RN+.1]);for(let i=RN-1;i>=0;i--)O.push([I0[i]+ew[i],i+.5]);O.push([8,-.05],[5,-.15],[2.5,-.05]);
+  for(let k=0;k<2;k++)O=O.map((p,i)=>{const a=O[(i-1+O.length)%O.length],b=O[(i+1)%O.length];return[(a[0]+2*p[0]+b[0])/4,(a[1]+2*p[1]+b[1])/4]});
+  const W=O.map(p=>P(p[0],p[1])),Q=360,seg=W.map((p,i)=>p.distanceTo(W[(i+1)%W.length])),per=seg.reduce((a,b)=>a+b),B=[];let i=0,acc=0;
+  for(let k=0;k<Q;k++){const q=k/Q*per;while(acc+seg[i]<q){acc+=seg[i];i++}const p=O[i],r=O[(i+1)%O.length],f=(q-acc)/seg[i],a=p[0]+(r[0]-p[0])*f,b=p[1]+(r[1]-p[1])*f,z=F(a,b,0,1),t=F(r[0],r[1],0,1).p.sub(F(p[0],p[1],0,1).p).normalize();let out=t.clone().cross(z.n).normalize();const mid=P(6.5,RN/2).sub(z.p);if(out.dot(mid)>0)out.negate();B.push({p:z.p.clone().addScaledVector(out,3),o:out,z:z.n,inner:i<RN-1})}
+  const sm=B.map((q,k)=>{const v=V(0,0,0);for(let d=-8;d<=8;d++)v.add(B[(k+d+Q)%Q].o);return v.normalize()});B.forEach((q,k)=>q.o=sm[k]);
+  const NR=Math.round(per/SW),rim=[];for(let k=0;k<NR;k++){const j=Math.floor(k/NR*Q),q=B[j];if(q.inner)continue;const u=B[(j+3)%Q].p.clone().sub(B[(j-3+Q)%Q].p).normalize(),n=q.o.clone().addScaledVector(u,-q.o.dot(u)).normalize();rim.push({p:q.p,t:u.clone().cross(n),u,n,w:13.5,h:per/NR*1.05,w0:SW,h0:SW,d:8})}add('rim'+s,{st:rim,ends:[rim.length]},0,ex);
+  if(OPT.ear!='plain'){const b=B.map(q=>({...q,p:q.p.clone().addScaledVector(q.o,2)})),fr=OPT.ear=='shell'?Yarn.shells(b,11,SW*1.1,SW*.85,{}):Yarn.ruffle(b,[[88,'dc']],SW*.98,SW*.8,14),st=fr.st.filter(q=>{let bi=0,bd=1e9;B.forEach((c,k)=>{const d=c.p.distanceToSquared(q.p);if(d<bd){bd=d;bi=k}});return!B[bi].inner&&q.p.y>FL+1});add('frill'+s,{st,ends:[st.length]},0,ex)}}
+ if(OPT.col!='none'){const nk=mainRing(HS[NECK-1]),b=nk.map(p=>{const n=nA(p),N=v3(n),z=V(0,0,1),u=N.clone().addScaledVector(z,-N.dot(z)).normalize();return{p:v3(p).addScaledVector(N,3),o:u,z}}),f=OPT.col=='ruffle'?Yarn.ruffle(b,[[CN*2,'dc'],[CN*3,'sc']],SW,SW,11):Yarn.shells(b,CN/3,SW*1.1,SW,{spread:1.1});f.st.forEach(q=>{if(q.p.y<FL+5){q.p.z+=(FL+5-q.p.y)*.8;q.p.y=FL+5}});add('col',f,2)}
+ {const b=on(mainS,[0,50,-90],[0,.28,-1]),tf=s=>{const a=mn(1,s/60);return{c:V(5*Math.sin(s/20)+a*9,mx(FL+4,b.y+4-s*.5-a*a*20),b.z-1-s*.62),T:V(.1,a<.8?-.65:-.1,-.75).normalize(),U:V(1,0,0)}},r=rev([...rep(4,8),6,6],SW*.72,SW,tf,{type:k=>k>7?'loop':0});r.st.forEach(q=>{if(q.k=='loop'){q.h*=1.3;q.u.negate();q.t.negate()}});add('tail',r,0,[0,0,-36])}
+ // face
+ const hc=[0,58,52],LN=[];
+ for(const m of[1,-1]){if(OPT.eye=='sleepy'){const pts=[-1,-.5,0,.5,1].map(t=>{const p=on(mainS,hc,[m*(.66+t*.2),.17-.13*(1-t*t),.74-t*.12*1]);return p.addScaledVector(nv(p),3.4)});const ln=strand(pts,1.9);ln.material.color.set('#2a2029').convertSRGBToLinear();hs.g.add(ln);for(const t of[-.55,0,.55]){const a=on(mainS,hc,[m*(.66+t*.2),.17-.13*(1-t*t),.74-t*.12]),c=on(mainS,hc,[m*(.66+t*.3),.06-.13*(1-t*t),.74-t*.12]);a.addScaledVector(nv(a),3.6);c.addScaledVector(nv(c),4.4);const l=strand([a,a.clone().lerp(c,.5),c],1.1);l.material.color.set('#2a2029').convertSRGBToLinear();hs.g.add(l)}}
+  else{const p=on(mainS,hc,[m*.68,.12,.74]),n=nv(p);p.addScaledVector(n,3);const D=n.clone().addScaledVector(V(-.35,.5,.6),.9).normalize();hs.g.add(ball(p,6,'#1c1620'));hs.g.add(ball(p.clone().addScaledVector(D,5),1.6,'#ffffff',.4))}
+  const c=on(mainS,hc,[m*.84,-.28,.62]),N=nv(c),RR=rev([6],SW*.95,SW*.95,line(c.clone().addScaledVector(N,3.4),N.clone().negate(),V(0,1,0).cross(N).normalize()),{flat:1}),q=part('cheek',RR.st,RR.ends,2,{...o,hairs:4});hs.g.add(q.g);hs.extra=(hs.extra||[]).concat(q);
+  if(OPT.tusk){const b=on(mainS,[0,38,84],[m*.9,-.1,.35]),d=V(m*.42,-.08,.9).normalize(),q=V(0,1,0).addScaledVector(d,-d.y).normalize(),side=d.clone().cross(q),n=TUSK.n,z0=line(V(0,0,0),V(0,0,1),V(1,0,0)),tl=rev(n,TW,TH,z0,{}).len,turn=n.filter((_,i)=>bent(i+1)).length*.17,kp=turn/tl,
+   cu=s=>{const x=tl-s-4,w=kp*x,c=b.clone();if(kp>1e-6)c.addScaledVector(d,Math.sin(w)/kp).addScaledVector(q,(1-Math.cos(w))/kp);else c.addScaledVector(d,x);const T=d.clone().multiplyScalar(-Math.cos(w)).addScaledVector(q,-Math.sin(w)),U=side.clone();if(T.clone().cross(U).dot(q)<0)U.negate();return{c,T,U}};
+   add('tusk'+(m>0?1:2),rev(n,TW,TH,cu,{smooth:1,type:(r,j,c)=>bent(r+1)&&j>=Math.floor(c/2)?'hdc':0}),3,[m*26,0,60],{...o,hairs:3,len:2.2,fuzz:.35})}}
+ occlude(ps,14);
+ const g=new T.Group();ps.forEach(p=>g.add(p.g));
+ // smooth sculpture and slices
+ const sm=new T.Group(),ln=new T.Group(),mat=[0,1].map(()=>new T.MeshStandardMaterial({roughness:.75,side:T.DoubleSide})),lm=new T.LineBasicMaterial();
+ const mesh=(RR,mt,mir)=>{const P=[],I=[],K=RR[0].length;RR.forEach(r=>r.forEach(p=>P.push(p[0]*mir,p[1],p[2])));for(let k=0;k<RR.length-1;k++)for(let i=0;i<K;i++){const a=k*K+i,b=k*K+(i+1)%K;I.push(a,b,a+K,b,b+K,a+K)}for(const r of[0,RR.length-1]){const q=[0,1,2].map(j=>RR[r].reduce((a,p)=>a+p[j],0)/K);P.push(q[0]*mir,q[1],q[2]);const z=P.length/3-1;for(let i=0;i<K;i++)r?I.push(r*K+i,r*K+(i+1)%K,z):I.push((i+1)%K,i,z)}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setIndex(I);G.computeVertexNormals();const q=new T.Mesh(G,mt);sm.add(q)},
+ rl=(r,mir)=>ln.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(r.map((p,i)=>{const c=[0,1,2].map(j=>r.reduce((a,q)=>a+q[j],0)/r.length),d=unit(p.map((v,j)=>v-c[j]));return V((p[0]+d[0])*mir,p[1]+d[1],p[2]+d[2])})),lm));
+ {const F=[];HS.forEach((s,k)=>{const n=HS[k+1];for(let j=0;j<(n?3:1);j++)F.push(mainRing(n?s+(n-s)*j/3:s))});F.push(R.main[35]);mesh(F,mat[0],1);R.main.forEach(r=>rl(r,1))}
+ for(const i of[0,1])for(const m of[1,-1]){const r=limbRing(i),F=R.legs[i].slice(0,3);for(let s=7;s<LC[i].len;s+=3)F.push(r(s));mesh(F,mat[0],m);R.legs[i].slice(2).forEach(q=>rl(q,m))}
+ for(const[P,I0,ew]of ES){let E=[];const Z=(RN-1)*4;for(let q=0;q<=Z;q++){const b=q/4,i=mn(RN-2,Math.floor(b)),f=b-i;E.push([I0[i]+(I0[i+1]-I0[i])*f,I0[i]+ew[i]+(I0[i+1]+ew[i+1]-I0[i]-ew[i])*f])}for(let k=0;k<20;k++)E=E.map((e,i)=>{const a=E[mx(0,i-1)],b=E[mn(Z,i+1)];return[(a[0]+2*e[0]+b[0])/4,(a[1]+2*e[1]+b[1])/4]});const RR=E.map(([a,z],q)=>Array.from({length:17},(_,j)=>P(a+(z-a)*j/16,q/4+.5))),p=[],I=[];RR.forEach(r=>r.forEach(q=>p.push(q.x,q.y,q.z)));for(let k=0;k<Z;k++)for(let i=0;i<16;i++){const a=k*17+i;I.push(a,a+1,a+17,a+1,a+18,a+17)}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(p,3));G.setIndex(I);G.computeVertexNormals();sm.add(new T.Mesh(G,mat[1]));RR.forEach((r,q)=>{if(q%4==0)ln.add(new T.Line(new T.BufferGeometry().setFromPoints(r.map(q=>q.clone().add(V(0,1.2,.6)))),lm))})}
+ const all=new T.Box3();ps.forEach(p=>all.union(p.box));
+ return{ps,g,by:n=>ps.find(p=>p.name==n),box:all,size:all.getSize(V(0,0,0)),sm,ln,mat,lm}};
+
+const leg=n=>/^leg/.test(n),ear=n=>/^(ear|rim|frill)/.test(n);
+return{id:'floppy',title:'Floppy elephant',level:'Confident beginner',blurb:'Flops on its tummy with draped ears and sleepy eyes. The trunk, head and body are one piece, and the legs and ears are crocheted in as you go.',size:'About 36 cm from trunk to tail',
+ mats:['Bulky chenille yarn (weight 5): about 130 m body, 15 m ears, 13 m details','5 mm hook, 60–80 g soft stuffing','Black yarn for the eyes','White worsted and a 4 mm hook if you add tusks'],learn:['ring','sc','hdc','inc','invdec','blo','bobble','join'],
+ sw:[BODY,EARS,DETAILS],pal:c=>[c[0],c[1]||c[0],c[2],'#f1e8d2'],opts:[['eye','Eyes',[['sleepy','Sleepy'],['open','Open']]],['col','Neck',[['none','None'],['ruffle','Ruffle'],['shell','Shells']]],['ear','Ear edge',[['plain','Plain'],['shell','Scallops'],['ruffle','Ruffle']]],['toe','Toenails',[[0,'None'],[1,'Bobbles']]]],
+ slides:[['tusk','Tusk length',2,14,v=>v<3?'none':v+' rounds',v=>v<3?0:v],['curve','Tusk curve',0,3,v=>['straight','slight','medium','strong'][v],v=>v]],
+ OPT,PT,variant,rtext,rops,build:buildEl,pieces:()=>['leg1','leg2','leg3','leg4','eari1','earo1','eari2','earo2','main','col','tusk1','tusk2'].filter(p=>PT[p.replace(/\d$/,'')]),view:{yaw:-.55,pitch:.42,zoom:1.45},pv:{leg:[.5,.5],main:r=>r<20?[-.6,.42]:[-2.45,.5],eari:[-.35,.35],earo:[Math.PI-.6,.3],tusk:[-1,.1],col:[-.5,.35]},
+ yarnOf:(k,i)=>PT[k].col||(k=='leg'&&i<4?'Detail colour':'Body colour'),
+ // other parts that appear while a piece is being worked
+ joins:{main:n=>ear(n)?EARR:/^leg[12]/.test(n)?JF:leg(n)?JB:n=='tail'?37:0},faceAt:{main:26},base:{col:n=>n=='main'||ear(n)||leg(n),tusk:n=>n=='main'},rims:{earo:1},
+ steps:()=>[['Join each ear',"Lay a front and back together and sc through both round the three free sides (28). Leave the straight side open."+({plain:'',shell:' For scallops, work *skip 1, 5 dc in the next stitch, skip 1, slip stitch in the next* 7 times along that edge.',ruffle:' For a ruffle, work 2 dc in each of those 28 stitches.'}[OPT.ear])+' Do this before you start the body.',ear,n=>/^(rim|frill)/.test(n),[-.55,.5]],
+  ['Give it a face',(OPT.eye=='sleepy'?'Embroider two sleepy curves with lashes':'Embroider or fit two round eyes')+' between body rounds 17 and 19, about 12 stitches apart across the top of the head. For the cheeks, make two magic rings of 6 sc in the detail colour and sew one just below each eye. This is easiest after round 26, while the body is still open.',n=>/^main/.test(n)||ear(n),()=>0,[-.12,.22]],
+  ['Tail'+(OPT.tusk?' and tusks':''),'Chain 12 and slip stitch back along it (11). Knot 4 short strands through the tip, then sew it over the closed end of the body.'+(OPT.tusk?' Sew the tusks on each side of the trunk at round 17.':''),()=>1,n=>n=='tail'||/^tusk/.test(n),[-2.5,.5]]]}})(),
+(()=>{
+// ---- 1. smooth sculpture: blended shapes in mm. x is mirrored, y is up, z is forward ----
+const mn=Math.min,mx=Math.max,hyp=Math.hypot;
+const smin=(a,b,k)=>{const h=mx(k-Math.abs(a-b),0)/k;return mn(a,b)-h*h*k*.25};
+const ell=(p,c,r)=>{const x=p[0]-c[0],y=p[1]-c[1],z=p[2]-c[2],a=hyp(x/r[0],y/r[1],z/r[2]),b=hyp(x/r[0]**2,y/r[1]**2,z/r[2]**2);return b<1e-6?-mn(...r):a*(a-1)/b};
+const cone=(p,a,b,ra,rb)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],q=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],t=mx(0,mn(1,(q[0]*d[0]+q[1]*d[1]+q[2]*d[2])/(d[0]**2+d[1]**2+d[2]**2)));return hyp(q[0]-d[0]*t,q[1]-d[1]*t,q[2]-d[2]*t)-(ra+(rb-ra)*t)};
+const LEG=[[28,40],[28,-60]],LX=28; // [x,z] front and back leg centres
+const TRK=[[0,150,122,27],[0,133,143,22],[0,108,155,18.6],[0,82,159,16.6],[0,60,164,15.4],[0,47,177,14.6],[0,46,193,14],[0,55,206,13.4]];
+const legS=(p,x,z)=>smin(cone(p,[x,92,z],[x+1,30,z+1],28,18),cone(p,[x+1,30,z+1],[x+2.5,8,z+4],18,27),7); // column, slim ankle, wide foot
+const bodyS=p=>{let d=smin(ell(p,[0,106,-11],[51,46,80]),ell(p,[0,92,-10],[45,46,58]),18);for(const[x,z]of LEG)d=smin(d,legS(p,x,z),15);return mx(d,-p[1])};
+const headS=p=>{let d=smin(ell(p,[0,160,82],[52,50,49]),ell(p,[0,176,88],[40,33,38]),16),t=1e9;for(let i=0;i<TRK.length-1;i++){const a=TRK[i],b=TRK[i+1];t=smin(t,cone(p,a,b,a[3],b[3]),4)}return smin(d,t,20)};
+const allS=p=>{const q=[Math.abs(p[0]),p[1],p[2]];return smin(bodyS(q),headS(q),26)};
+const sym=f=>p=>f([Math.abs(p[0]),p[1],p[2]]),bS=sym(bodyS),hS=sym(headS);
+const grad=(f,p,e=.4)=>{const g=[0,1,2].map(i=>{const a=p.slice(),b=p.slice();a[i]+=e;b[i]-=e;return f(a)-f(b)}),l=hyp(...g)||1;return g.map(v=>v/l)};
+// ray from c along e; first way out, or outermost surface when far is set
+const hit=(f,c,e,far,max=150)=>{const P=t=>[c[0]+e[0]*t,c[1]+e[1]*t,c[2]+e[2]*t];if(far){let t=far;for(let i=0;i<60;i++){const d=f(P(t));if(d<.05)break;t-=mx(d*.8,.05);if(t<0)return 0}return t}let t=0;for(let i=0;i<70;i++){const d=f(P(t));if(d>-.05)break;t+=mx(-d*.8,.05);if(t>max)return max}return t};
+// slice: ring of M surface points round c, in the plane of U and W
+const M=96,ringPts=(f,c,U,W,far,max)=>Array.from({length:M},(_,i)=>{const a=i/M*2*Math.PI,e=[0,1,2].map(k=>U[k]*Math.cos(a)+W[k]*Math.sin(a)),t=hit(f,c,e,far,max);return[0,1,2].map(k=>c[k]+e[k]*t)});
+const dst=(a,b)=>hyp(a[0]-b[0],a[1]-b[1],a[2]-b[2]),arc=R=>R.reduce((s,p,i)=>s+dst(p,R[(i+1)%R.length]),0),gap=(A,B)=>A.reduce((s,p,i)=>s+dst(p,B[i]),0)/A.length;
+// centre line of head and trunk, tip first
+const CL=(()=>{const t=TRK.slice().reverse().map(v=>v.slice(0,3)),a=t[0],b=t[1],L=dst(a,b),tip=a.map((v,i)=>v+(v-b[i])/L*13.6);const P=[tip,...t,[0,157,96],[0,160,78],[0,160,55],[0,160,32.6]],o=[];
+ const cr=(p0,p1,p2,p3,t)=>[0,1,2].map(i=>.5*(2*p1[i]+(p2[i]-p0[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t*t+(3*p1[i]-p0[i]-3*p2[i]+p3[i])*t**3));
+ for(let i=0;i<P.length-1;i++)for(let k=0;k<20;k++)o.push(cr(P[i-1]||P[i],P[i],P[i+1],P[i+2]||P[i+1],k/20));o.push(P[P.length-1]);let s=0;const S=[0];for(let i=1;i<o.length;i++){s+=dst(o[i],o[i-1]);S.push(s)}
+ return{len:s,at:q=>{let i=1;while(i<S.length-1&&S[i]<q)i++;const f=mx(0,mn(1,(q-S[i-1])/(S[i]-S[i-1]))),A=o[mx(0,i-4)],B=o[mn(o.length-1,i+4)],d=dst(A,B);return{c:o[i-1].map((v,k)=>v+(o[i][k]-v)*f),T:A.map((v,k)=>(B[k]-v)/d)}}}})();
+const headRing=s=>{const{c,T}=CL.at(s),R=ringPts(hS,c,[1,0,0],[0,T[2],-T[1]]),t=R.map(p=>dst(p,c));return R.map((p,i)=>{const w=[];for(let k=-9;k<=9;k++)w.push(t[(i+k+M)%M]);w.sort((a,b)=>a-b);const q=mn(t[i],w[9]*1.12)/t[i];return p.map((v,k)=>c[k]+(v-c[k])*q)})};
+const bodyRing=y=>ringPts(bS,[0,y,-10],[0,0,-1],[-1,0,0],150);
+const footIn=y=>mx(0,mn(1,(30-y)/22)),legC=(i,m,y)=>[m*(LX+1+footIn(y)*1.5),y,LEG[i][1]+1+footIn(y)*3],legRing=(i,m,y)=>ringPts(p=>mx(bS(p),1-p[0]*m),legC(i,m,y),[0,0,1],[m,0,0],0,34);
+// belly: the opening between the four legs, seen from below, sagging in the middle
+const BC=[0,-10],bellyFar=(L,y)=>Array.from({length:M},(_,k)=>{const a=k/M*6.28319,ex=Math.cos(a),ez=Math.sin(a);let t=2;for(;t<70;t+=.5){const x=BC[0]+ex*t,z=BC[1]+ez*t;if(L.some(l=>{let b=1e9;for(const v of l){const d=hyp(v[0]-x,v[2]-z);if(d<b)b=d}return b<3})||bS([x,y,z])>-1)break}return t}),
+ bellyUp=(x,z)=>{let y=25;for(let i=0;i<70;i++){const d=bS([x,y,z]);if(d<.08)break;y+=mx(.08,d*.7)}return y},bellyRing=(far,f)=>far.map((t,k)=>{const a=k/M*6.28319,x=BC[0]+Math.cos(a)*t*f,z=BC[1]+Math.sin(a)*t*f;return[x,bellyUp(x,z),z]});
+// ---- 2. the plan: one slice per round (mm along the piece) and its stitch count ----
+const rep=(n,k)=>Array(k).fill(n);
+const HS=[1,6,14,22.3,30.7,39.2,47.7,56.2,64.5,72.9,81.1,89.4,97.7,105.9,114.2,122.5,130.7,138.8,147,154.8,162.2,169.5,176.5,183.4,190.7,198.6,206.7,214.9,223,230.7,237.8,244,249.3,253.5,256.5,258.3],HN=[6,9,9,12,12,12,12,12,12,12,12,12,12,15,15,15,15,18,18,21,24,27,30,33,36,39,39,39,39,36,30,27,24,18,12,6],
+ BS=[149.2,146.5,143,138.6,133.2,127.2,120.6,113.7,106.2,98.1,89.9,82,74.3,66.9,60.1],BN=[18,24,30,36,42,48,48,54,54,60,60,60,60,60,60],LS=[52.4,45.1,36.9,28.6,20.7,13,4.9],BF=[0.89,0.6,0.294];
+const PT={
+ body:{t:'Body',n:BN,blo:[],oval:1,note:{1:'You start along the spine and work down over the back.',15:'Now mark the legs. From the middle of the chest, count 13 stitches for a front leg, 4 for the side, 13 for a back leg. That brings you to the middle of the rump. Do the same back along the other side: 13, 4, 13. Don’t fasten off.'}},
+ leg:{t:'Leg',two:4,sole:-1,n:[18,15,15,15,18,21,21,14,7],blo:[8],txt:[],note:{1:'The leg grows straight out of the body, so there is no seam to sew.',2:'Work into the 5 chains as if they were stitches. The leg narrows towards the ankle.',5:'Now the foot starts to spread. Two increase rounds give it the wide, round elephant shape.',8:'Change to the detail colour. The back loops make a sharp edge, so the foot sits flat.',9:'Thread the end through the last 7 stitches, pull tight and hide it. Rejoin the yarn at the next marked leg.'}},
+ belly:{t:'Belly',n:[24,16,8],blo:[],txt:['Join the yarn at one side, between a front and a back leg. The opening has 28 stitches: 4 at each side and 10 chains across each pair of legs. *Sc in next 5, decrease* 4 times.','*Sc in the next stitch, decrease* 8 times.','Decrease 8 times.'],note:{1:'If you see a hole in the corner of a leg, catch it with the next stitch.',2:'Before this round, stuff the legs firmly and the body softly through the opening.',3:'Now add extra stuffing in the middle and push it down, so the belly rounds out below the legs. Then close the last 8 stitches.'}},
+ head:{t:'Head and trunk',n:HN,blo:[5,7,9,11,13],note:{5:'Back-loop rounds make the wrinkles on the trunk.',14:'Put a little stuffing in the trunk, or leave it empty for a floppier one.',26:'If you use safety eyes, fit them now, between rounds 23 and 24, with 11 stitches between them across the top.',30:'Start stuffing the head. Keep it loose.',36:'Top up the stuffing, close the last 6 stitches and leave a 60 cm end for joining.'}},
+ eari:{t:'Ear front',two:1,rows:1,col:'Ear colour.',n:[7,9,10,11,12,12,12,11,10,9,7,5,3],blo:[],note:{1:'Clip a marker at the start of this row. That side stays straight and is sewn to the head.',13:'Fasten off. This narrow end is the lower lobe.'}},
+ earo:{t:'Ear back',two:1,rows:1,n:[7,9,10,11,12,12,12,11,10,9,7,5,3],blo:[],note:{1:'Clip a marker at the start of this row, as for the front.',13:'Leave the yarn attached for joining the two ear layers.'}},
+ tusk:{t:'Tusk',two:2,col:'White or cream worsted yarn, 4 mm hook.',n:[4],blo:[],note:{}}};
+const OPT={col:'none',ear:'plain',toe:1,tusk:6,curve:2};
+const CN=36,COL={ruffle:{t:'Ruffle collar',col:'Detail colour.',n:[CN,CN*2,CN*3],ty:['sl','dc','sc'],blo:[],note:{2:'Twice the stitches in the same space is what makes the ruffle.'},txt:[`Chain ${CN}. Check that it fits round the neck, then slip stitch into the first chain to make a ring.`,'Chain 2 (not counted), 2 dc in each chain around. Slip stitch to join.',`Chain 1, *sc in the next stitch, 2 sc in the next* ${CN} times. Slip stitch to join.`]},
+ shell:{t:'Shell collar',col:'Detail colour.',n:[CN,CN,CN],ty:['sl','sc','dc'],blo:[],note:{3:'Each shell is 5 dc fanned out from one stitch.'},txt:[`Chain ${CN}. Check that it fits round the neck, then slip stitch into the first chain to make a ring.`,'Chain 1, sc in each chain around. Slip stitch to join.',`*Skip 2, 5 dc in the next stitch, skip 2, slip stitch in the next* ${CN/6} times.`]}};
+const TUSK=PT.tusk;
+// tusks: length in rounds, and how often one side is worked in taller stitches so the tube bends
+const TW=5.6,TH=5.5,bent=i=>OPT.curve>0&&i>2&&(i-3)%(4-OPT.curve)==0;
+const tuskPlan=()=>{const L=OPT.tusk,T=TUSK;T.n=Array.from({length:L},(_,k)=>mn(8,4+Math.ceil(k/2)));T.txt=T.n.map((n,k)=>{if(!k)return'4 sc in a magic ring.';const p=T.n[k-1],up=n>p,a=Math.floor(p/2),b=p-a;if(bent(k+1))return`Sc in next ${a}, ${up?`hdc in next ${b-1}, 2 hdc in the last stitch`:`hdc in the last ${b}`}.`;return up?`Sc in next ${p-1}, increase.`:'Sc in each stitch around.'});T.note={};
+ for(let i=3;i<=L;i++)if(bent(i)){T.note[i]='Hdc is taller than sc, so the tusk bends towards the sc side. Keep that side in line as you go up.';break}
+ T.note[L]=(L>6?'Stuff lightly with white yarn scraps. ':'Leave unstuffed. ')+'Leave a long end for sewing.'};
+const variant=()=>{const L=PT.leg;L.txt[0]='Sc in the 13 stitches of one marked leg, chain 5, then sc in the first of the 13 again to close the ring (count that as the next round’s first stitch).';L.txt[6]=OPT.toe?'Sc around to the front of the foot. Work *bobble, sc in the next* 3 times across the front, then sc to the end.':0;if(OPT.toe)L.note[7]='The bobbles are toenails. Use the detail colour for each one and carry the body colour behind it.';else delete L.note[7];if(OPT.col=='none')delete PT.col;else PT.col=COL[OPT.col];if(OPT.tusk){tuskPlan();PT.tusk=TUSK}else delete PT.tusk};
+const EI=[0,0,1,0,0,0,0,0,0,0,0,-1,-1,-1],EO=[0,0,1,1,1,1,0,0,-1,-1,-1,-1,-1,-1],erow=i=>i%2?[EI[i],EO[i]]:[EO[i],EI[i]];
+const rtext=(k,i)=>{const P=PT[k];if(P.txt&&P.txt[i-1])return P.txt[i-1];const n=P.n[i-1],p=P.n[i-2];
+ if(P.rows){if(i==1)return'Chain 8. Sc in the 2nd chain from the hook and in each chain to the end.';const[a,z]=erow(i),nm=v=>v>0?'increase':'decrease',m=p-(a?a>0?1:2:0)-(z?z>0?1:2:0),o=[];if(a)o.push(nm(a));o.push(!a&&!z?'sc in all '+m+' stitches':m==1?'1 sc':'sc in next '+m);if(z)o.push(nm(z));return'Chain 1, turn. '+(t=>t[0].toUpperCase()+t.slice(1))(o.join(', '))+'.'}
+ if(P.oval){if(i==1)return'Chain 9. Sc in the 2nd chain from the hook and in the next 6 chains, 3 sc in the last chain. Turn and work back along the other side of the chain: sc in the next 6, 2 sc in the last.';if(n>p){const s=p/6-3;return`*Sc in next 6, then ${s?`(sc in next ${s}, increase) 3 times`:'increase in each of the next 3'}* twice.`}}
+ let t;if(i==1)t=n+' sc in a magic ring.';else{const d=n-p,a=Math.abs(d),B=P.blo.includes(i);
+  if(!d)t=`Sc in each stitch around${B?', in the back loops only':''}.`;else{const s=p/a-(d>0?1:2);t=(B?'In the back loops only, ':'')+(s?`*sc in next ${s}, ${d>0?'increase':'decrease'}* ${a} times.`:d>0?`increase in every stitch.`:`decrease ${a} times.`);t=t[0]=='*'?'*S'+t.slice(2):t[0].toUpperCase()+t.slice(1)}}return t};
+const rops=(k,i)=>{if(k=='tusk'&&i>1){const n=PT.tusk.n[i-1],p=PT.tusk.n[i-2],a=Math.floor(p/2),u=n>p;return bent(i)?[...rep('s',a),...rep('h',p-a-(u?1:0)),...(u?['i']:[])]:[...rep('s',p-(u?1:0)),...(u?['i']:[])]}if(k=='col')return i==1?Array(CN).fill('l'):OPT.col=='shell'?i==2?Array(CN).fill('s'):Array(CN/6).fill(['t','t','t','t','t','l']).flat():i==2?Array(CN*2).fill('t'):Array(CN).fill(['s','i']).flat();
+ if(k=='leg'&&i==1)return[...rep('s',13),...rep('l',5)];if(k=='belly'&&i==1)return rep([...rep('s',5),'d'],4).flat();if(k=='leg'&&i==7&&OPT.toe)return[...rep('s',8),'b','s','b','s','b','s',...rep('s',7)];const P=PT[k],n=P.n[i-1],p=P.n[i-2];
+ if(i==1)return rep('s',n);if(P.rows){const[a,z]=erow(i),m=p-(a?a>0?1:2:0)-(z?z>0?1:2:0);return[...(a?[a>0?'i':'d']:[]),...rep('s',m),...(z?[z>0?'i':'d']:[])]}
+ if(n==p)return rep('s',n);if(P.oval){const s=p/6-3,e=[...rep('s',6),...rep([...rep('s',s),'i'],3).flat()];return[...e,...e]}const d=n-p,a=Math.abs(d),s=p/a-(d>0?1:2),o=[];for(let q=0;q<a;q++)o.push(...rep('s',s),d>0?'i':'d');return o};
+// ---- 3. rebuild: every stitch laid back on the sculpture. palette: 0 body, 1 ears, 2 details, 3 tusks ----
+const SW=8.3,LEGS=[[0,1],[0,-1],[1,1],[1,-1]];let RG=null;
+const nA=p=>grad(allS,p);
+// where two pieces meet, ease the stitches out onto the blended surface so the join is a curve, not a crease
+const ease=p0=>{let p=p0;for(let i=0;i<3;i++){const d=allS(p);if(d<-9||d>-.1)break;const n=nA(p);p=p.map((v,k)=>v-n[k]*d)}return dst(p,p0)>7.5?p0:p};
+const rings=()=>{if(RG)return RG;const e=R=>R.map(ease),head=HS.map((s,k)=>k<22?headRing(s):e(headRing(s))),body=BS.map(y=>e(bodyRing(y))),legs=LEGS.map(([i,m])=>{const R=LS.map(y=>{const q=legRing(i,m,y);return m<0?q.map((_,k)=>q[(M-k)%M]):q}),b=R[R.length-1],q0=legC(i,m,5),c=[q0[0],.3,q0[2]],f=s=>b.map(p=>[c[0]+(p[0]-c[0])*s,.3,c[2]+(p[2]-c[2])*s]);return[...R,f(.72),f(.28)]});
+ // belly: star-shaped opening between the four legs
+ const far=bellyFar(legs.map(l=>l[0]),BS[BS.length-1]-2),belly=BF.map(f=>bellyRing(far,f).map(ease));
+ return RG={head,body,legs,belly}};
+const buildEl=()=>{const{V,part,rev,loft,occlude,ball,wool,T}=Yarn,o={mat:wool(.2,.45),hairs:7,len:4,fuzz:.48,fat:.98},ps=[],add=(n,r,c,ex=[0,0,0],oo=o)=>{const p=part(n,r.st,r.ends,c,oo);p.ex=ex;p.fit=r.fit;ps.push(p);return p},R=rings(),v3=a=>V(a[0],a[1],a[2]),
+ on=(f,c,d)=>{const l=hyp(...d),e=d.map(v=>v/l),t=hit(f,c,e);return v3(c.map((v,i)=>v+e[i]*t))},nv=p=>v3(nA([p.x,p.y,p.z])),line=(c,t,U)=>s=>({c:c.clone().addScaledVector(t,s),T:t,U});
+ const bd=loft(R.body,PT.body.n,SW,SW,nA,{openEnd:1});
+ // the starting chain along the spine
+ {const y0=R.body[0].reduce((a,p)=>a+p[1],0)/M,x0=Math.max(...R.body[0].map(p=>p[0])),ch=[];for(let k=0;k<8;k++){const z=-10+(k-3.5)*SW,q=ease([0,mn(y0+2.2,152),z]);ch.push({p:v3(q),t:V(0,0,1),u:V(-1,0,0),n:V(0,1,0),w:SW,h:x0*1.5,w0:SW,h0:SW,k:'sc'})}bd.st.unshift(...ch);bd.ends=bd.ends.map(e=>e+8)}
+ add('body',bd,0);
+ R.legs.forEach((L,i)=>add('leg'+(i+1),loft(L,PT.leg.n,SW,SW,p=>p[1]<1?[0,-1,0]:nA(p),{open:1,bc:2,phase:k=>k==6?0:(k%2)*.5,type:(r,j,n)=>r==7?'blo':OPT.toe&&r==6&&(j==0||j==2||j==n-2)?'bobble':0}),r=>r>6?2:0));
+ add('belly',loft(R.belly,PT.belly.n,SW,SW,nA,{open:1}),0,[0,-46,0]);
+ const hs=add('head',loft(R.head,PT.head.n,SW,SW,nA,{type:r=>PT.head.blo.includes(r+1)?'blo':0}),0,[0,36,62]);
+ // ears: rows of sc on a gently cupped sheet that follows the side of the head
+ const ew=PT.eari.n,I0=ew.map((_,i)=>1-EI.slice(2,i+2).reduce((a,b)=>a+b,0)),be=.62,top=203,xs={},side=y=>{const q=Math.round(mx(138,mn(196,y)));return xs[q]=xs[q]||hit(headS,[0,q,78],[1,0,0])};
+ const ES=[];
+ for(const m of[1,-1]){const s=m>0?'1':'2',X=V(m*Math.cos(be),0,-Math.sin(be)),Z=V(m*Math.sin(be),0,Math.cos(be)),ex=[m*66,44,52];
+  const P=(a,b,off)=>{const y=top-b*SW,f=y-Math.floor(y),xr=side(Math.floor(y))*(1-f)+side(Math.floor(y)+1)*f-4,q=a*SW*.97,k=q/100;return V(m*xr,y,79).addScaledVector(X,q).addScaledVector(Z,off-20*k*k+7*Math.sin(b*.62+.6)*k-Math.max(0,b-8)*1.1+(OPT.col=='none'?0:26*Math.max(0,Math.min(1,(b-4)/7))*Math.min(1,a/5+.25)))};ES.push([P,I0,ew,m]);
+  const F=(a,b,off,g)=>{const e=.2,p=P(a,b,off),da=P(a+e,b,off).sub(P(a-e,b,off)).multiplyScalar(.5/e),db=P(a,b-e,off).sub(P(a,b+e,off)).multiplyScalar(.5/e),n=da.clone().cross(db).normalize();if(n.dot(Z)<0)n.negate();return{p,da,db,n:n.multiplyScalar(g)}};
+  for(const[nm,off,g,c]of[['eari',4,1,1],['earo',-4,-1,0]]){const st=[],ends=[];ew.forEach((w,i)=>{for(let q=0;q<w;q++){const j=(i%2)?w-1-q:q,z=F(I0[i]+j+.5,i+.5,off,g),u=z.db.clone().normalize().multiplyScalar(i%2?-1:1),t=u.clone().cross(z.n).normalize();st.push({p:z.p,t,u,n:z.n,w:z.da.length(),h:z.db.length(),w0:SW,h0:SW})}ends.push(st.length)});add(nm+s,{st,ends},c,[ex[0],ex[1],ex[2]+g*16])}
+  let O=[];ew.forEach((w,i)=>O.push([I0[i],i+.5]));O.push([I0[12]+1.5,13.2]);for(let i=12;i>=0;i--)O.push([I0[i]+ew[i],i+.5]);O.push([7,-.1],[4.5,-.35],[2,-.1]);
+  for(let k=0;k<2;k++)O=O.map((p,i)=>{const a=O[(i-1+O.length)%O.length],b=O[(i+1)%O.length];return[(a[0]+2*p[0]+b[0])/4,(a[1]+2*p[1]+b[1])/4]});
+  const Q=360,seg=O.map((p,i)=>hyp(O[(i+1)%O.length][0]-p[0],O[(i+1)%O.length][1]-p[1])),per=seg.reduce((a,b)=>a+b),B=[];let i=0,acc=0;
+  for(let k=0;k<Q;k++){const q=k/Q*per;while(acc+seg[i]<q){acc+=seg[i];i++}const p=O[i],r=O[(i+1)%O.length],f=(q-acc)/seg[i],a=p[0]+(r[0]-p[0])*f,b=p[1]+(r[1]-p[1])*f,tx=(r[0]-p[0])/seg[i],ty=(r[1]-p[1])/seg[i],z=F(a,b,0,1),out=z.da.clone().multiplyScalar(-ty).addScaledVector(z.db,-tx).normalize();B.push({p:z.p.clone().addScaledVector(out,3),o:out,z:z.n,b,inner:i<12})}
+  const sm=B.map((q,k)=>{const v=V(0,0,0);for(let d=-8;d<=8;d++)v.add(B[(k+d+Q)%Q].o);return v.normalize()});B.forEach((q,k)=>q.o=sm[k]);
+  const rim=[];for(let k=0;k<40;k++){const j=Math.floor(k/40*Q),q=B[j],u=B[(j+3)%Q].p.clone().sub(B[(j-3+Q)%Q].p).normalize(),n=q.o.clone().addScaledVector(u,-q.o.dot(u)).normalize();rim.push({p:q.p,t:u.clone().cross(n),u,n,w:15,h:per*SW/40*1.05,w0:SW,h0:SW,d:8.5})}add('rim'+s,{st:rim,ends:[40]},0,ex);
+  if(OPT.ear!='plain'){const b=B.map(q=>({...q,p:q.p.clone().addScaledVector(q.o,2)})),fr=OPT.ear=='shell'?Yarn.shells(b,10,SW*1.05,SW*.85,{}):Yarn.ruffle(b,[[80,'dc']],SW*.98,SW*.8,13),st=fr.st.filter(q=>{let bi=0,bd=1e9;B.forEach((c,k)=>{const d=c.p.distanceToSquared(q.p);if(d<bd){bd=d;bi=k}});return!B[bi].inner});add('frill'+s,{st,ends:[st.length]},0,ex)}}
+ // collar sits on a slice through the neck
+ const ax=[0,.5,.866],nk=ringPts(allS,[0,128,40],[1,0,0],[0,ax[2],-ax[1]],0,80);
+ if(OPT.col!='none'){const b=nk.map((p,i)=>{const n=nA(p),q=v3(p),z=v3(ax),N=v3(n),u=N.clone().addScaledVector(z,-N.dot(z)*.6).normalize();return{p:q.addScaledVector(N,3),o:u,z:z.clone().addScaledVector(u,-z.dot(u)).normalize()}}),z=OPT.col=='ruffle'?Yarn.ruffle(b,[[CN,'sl'],[CN*2,'dc'],[CN*3,'sc']],SW,SW*.8,15):(()=>{const a=Yarn.ruffle(b,[[CN,'sl'],[CN,'sc']],SW,SW,5),c=Yarn.shells(b.map(q=>({...q,p:q.p.clone().addScaledVector(q.o,9)})),CN/6,SW*1.4,SW,{spread:1.15});return{st:a.st.concat(c.st),ends:[...a.ends,a.st.length+c.st.length]}})();add('col',z,2,[0,10,26])}
+ {const b=on(bS,[0,120,-40],[0,.12,-1]),tf=s=>{const a=s/70;return{c:V(3*Math.sin(s/18),b.y+3-s*.86,b.z+2-22*Math.sin(Math.min(1,a)*2.1)),T:V(0,-1,-.35*Math.cos(a*2.3)).normalize(),U:V(1,0,0)}},r=rev([...rep(4,8),6,6],SW*.72,SW,tf,{type:k=>k>7?'loop':0});r.st.forEach(q=>{if(q.k=='loop'){q.h*=1.3;q.u.negate();q.t.negate()}});add('tail',r,0,[0,0,-44])}
+ const hc=[0,164,84];
+ for(const m of[1,-1]){const p=on(allS,hc,[m*.8,.16,.66]),n=nv(p);p.addScaledVector(n,3);const D=n.clone().addScaledVector(V(-.35,.5,.6),.9).normalize();hs.g.add(ball(p,6,'#1c1620'));hs.g.add(ball(p.clone().addScaledVector(D,5),1.6,'#ffffff',.4));
+  const c=on(allS,hc,[m*.86,-.3,.58]),N=nv(c),RR=rev([6],SW*.92,SW*.92,line(c.clone().addScaledVector(N,3.4),N.clone().negate(),V(0,1,0).cross(N).normalize()),{flat:1}),q=part('cheek',RR.st,RR.ends,2,{...o,hairs:4});hs.g.add(q.g);hs.extra=(hs.extra||[]).concat(q);
+  if(OPT.tusk){const b=on(allS,[0,140,112],[m*.8,-.42,.42]),d=V(m*.3,-.55,.78).normalize(),q=V(0,1,0).addScaledVector(d,-d.y).normalize(),side=d.clone().cross(q),n=TUSK.n,z0=line(V(0,0,0),V(0,0,1),V(1,0,0)),tl=rev(n,TW,TH,z0,{}).len,turn=n.filter((_,i)=>bent(i+1)).length*.17,kp=turn/tl,
+   cu=s=>{const x=tl-s-4,w=kp*x,c=b.clone();if(kp>1e-6)c.addScaledVector(d,Math.sin(w)/kp).addScaledVector(q,(1-Math.cos(w))/kp);else c.addScaledVector(d,x);const T=d.clone().multiplyScalar(-Math.cos(w)).addScaledVector(q,-Math.sin(w)),U=side.clone();if(T.clone().cross(U).dot(q)<0)U.negate();return{c,T,U}};
+   add('tusk'+(m>0?1:2),rev(n,TW,TH,cu,{smooth:1,type:(r,j,c)=>bent(r+1)&&j>=Math.floor(c/2)?'hdc':0}),3,[m*26,0,112],{...o,hairs:3,len:2.2,fuzz:.35})}}
+ // soft shading only where separate pieces touch; one-piece joins stay clean
+ {const main=/^(body|leg|belly|head)/,A=ps.filter(p=>!main.test(p.name));occlude(A.concat(ps.filter(p=>p.name=='head')),15)}
+ const g=new T.Group();ps.forEach(p=>g.add(p.g));
+ // the smooth sculpture and its slices, from the same surface
+ const sm=new T.Group(),ln=new T.Group(),mat=[0,1].map(()=>new T.MeshStandardMaterial({roughness:.75,side:T.DoubleSide})),lm=new T.LineBasicMaterial();const mesh=(RR,capA,capB,mt)=>{const P=[],N=[],I=[],K=RR[0].length,ad=p=>{P.push(...p);N.push(...nA([p[0],p[1],p[2]]))};RR.forEach(r=>r.forEach(ad));for(let k=0;k<RR.length-1;k++)for(let i=0;i<K;i++){const a=k*K+i,b=k*K+(i+1)%K;I.push(a,b,a+K,b,b+K,a+K)}const fixW=()=>{for(let i=0;i<I.length;i+=3){const q=j=>v3(P.slice(I[i+j]*3,I[i+j]*3+3)),n=j=>v3(N.slice(I[i+j]*3,I[i+j]*3+3)),A=q(0),c=q(1).sub(A).cross(q(2).sub(A));if(c.dot(n(0).add(n(1)).add(n(2)))<0){const t=I[i];I[i]=I[i+1];I[i+1]=t}}};const cap=r=>{const q=[0,1,2].map(j=>RR[r].reduce((a,p)=>a+p[j],0)/K);ad(q);const z=P.length/3-1;for(let i=0;i<K;i++)I.push(r*K+i,r*K+(i+1)%K,z)};if(capA)cap(0);if(capB)cap(RR.length-1);fixW();const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setIndex(I);sm.add(new T.Mesh(G,mt))},
+ rl=(r,cl=1)=>{const G=new T.BufferGeometry().setFromPoints(r.map(p=>{const q=v3(p),n=nv(q);return q.addScaledVector(n,.9)}));ln.add(new(cl?T.LineLoop:T.Line)(G,lm))};
+ {const F=[];HS.forEach((s,k)=>{const n=HS[k+1];for(let j=0;j<(n?3:1);j++)F.push((k<22?q=>q:q=>q.map(ease))(headRing(n?s+(n-s)*j/3:s)))});mesh(F,1,1,mat[0])}mesh(R.body,1,0,mat[0]);R.legs.forEach(L=>{const J=L[0].map(p=>{const y=BS[14]+3;return ease([p[0]+(p[0]-(p[0]>0?LX:-LX))*0,y,p[2]])});mesh([J,...L],0,1,mat[0])});mesh(R.belly,0,1,mat[0]);
+ R.head.forEach(r=>rl(r));R.body.forEach(r=>rl(r));R.legs.forEach(L=>L.forEach(r=>rl(r)));
+ for(const[P,I0,ew]of ES){let E=[];for(let q=0;q<=48;q++){const b=q/4,i=mn(11,Math.floor(b)),f=b-i;E.push([I0[i]+(I0[i+1]-I0[i])*f,I0[i]+ew[i]+(I0[i+1]+ew[i+1]-I0[i]-ew[i])*f])}for(let k=0;k<40;k++)E=E.map((e,i)=>{const a=E[mx(0,i-1)],b=E[mn(48,i+1)];return[(a[0]+2*e[0]+b[0])/4,(a[1]+2*e[1]+b[1])/4]});const RR=E.map(([a,z],q)=>Array.from({length:13},(_,j)=>{const s=j/12*2-1,cr=q<4?(4-q)/4:q>44?(q-44)/4:0;return P(a+(z-a)*(s*(1-.25*cr)+1)/2,q/4+.5,0)})),p=[],I=[];RR.forEach(r=>r.forEach(q=>p.push(q.x,q.y,q.z)));for(let k=0;k<48;k++)for(let i=0;i<12;i++){const a=k*13+i;I.push(a,a+1,a+13,a+1,a+14,a+13)}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(p,3));G.setIndex(I);G.computeVertexNormals();sm.add(new T.Mesh(G,mat[1]));RR.forEach((r,q)=>{if(q%4==0)ln.add(new T.Line(new T.BufferGeometry().setFromPoints(r.map(q=>q.clone().add(V(0,0,1.2)))),lm))})}
+ const all=new T.Box3();ps.forEach(p=>all.union(p.box));
+ return{ps,g,by:n=>ps.find(p=>p.name==n),box:all,size:all.getSize(V(0,0,0)),sm,ln,mat,lm,nk}};
+
+const ear=n=>/^(ear|rim|frill)/.test(n);
+return{id:'standing',title:'Standing elephant',level:'Ready for more',blurb:'Stands on four shaped feet. The body starts along the spine, then splits into legs, so there are no leg seams.',size:'About 22 cm tall',
+ mats:['Bulky chenille yarn (weight 5): about 150 m body, 15 m ears, 12 m details','5 mm hook, 130–150 g stuffing','Two 12 mm safety eyes, or black yarn for a child under 3','White worsted and a 4 mm hook for the tusks'],learn:['chain','ring','sc','inc','invdec','blo','bobble'],
+ sw:[BODY,EARS,DETAILS],pal:c=>[c[0],c[1]||c[0],c[2],'#f1e8d2'],opts:[['col','Collar',[['none','None'],['ruffle','Ruffle'],['shell','Shells']]],['ear','Ear edge',[['plain','Plain'],['shell','Scallops'],['ruffle','Ruffle']]],['toe','Toenails',[[0,'None'],[1,'Bobbles']]]],
+ slides:[['tusk','Tusk length',2,14,v=>v<3?'none':v+' rounds',v=>v<3?0:v],['curve','Tusk curve',0,3,v=>['straight','slight','medium','strong'][v],v=>v]],
+ OPT,PT,variant,rtext,rops,build:buildEl,pieces:()=>['body','leg1','leg2','leg3','leg4','belly','head','eari1','earo1','eari2','earo2','tusk1','tusk2','col'].filter(p=>PT[p.replace(/\d$/,'')]),view:{yaw:-1.12,pitch:.1,zoom:1.5},pv:{head:r=>r<25?[-1.05,.05]:[-2.3,.12],body:[-1,.35],leg:[-.95,-.05],belly:[-.7,-.9],eari:[-.45,0],earo:[Math.PI-.5,0],tusk:[-1,.1],col:[-.5,.35]},
+ yarnOf:(k,i)=>PT[k].col||(k=='leg'&&i>7?'Detail colour':'Body colour'),faceAt:{head:26},rims:{earo:1},
+ base:{leg:(n,p)=>n=='body'||(/^leg/.test(n)&&n<p),belly:n=>n=='body'||/^leg/.test(n)},
+ steps:()=>[['Join the head',(OPT.col=='none'?'':'Slip the collar over the chest first. ')+'Rest the head on the chest end of the body, so head rounds 29 to 35 sit against body rounds 3 to 8. Pin a ring about 9 cm across, ladder stitch around it, and push a little stuffing into the neck before you close it.',n=>/^(body|leg|belly|head|col)/.test(n),n=>n=='head',[-1.15,.08]],
+  ['Join and add the ears','Lay a front on a back and sc through both layers: 12 along the straight side and 28 around the rest (40).'+({plain:'',shell:' For scallops, work *skip 1, 5 dc in the next stitch, skip 1, slip stitch in the next* 7 times along the curved edge.',ruffle:' For a ruffle, work 2 dc in each of the 28 curved stitches.'}[OPT.ear])+' Ladder stitch the straight side to the head, down rounds 28 to 30.',n=>!/^(tail|tusk)/.test(n),ear,[-.6,.08]],
+  ['Face and tail','Fit or embroider the eyes between head rounds 23 and 24, 11 stitches apart across the top. For the cheeks, make two magic rings of 6 sc in the detail colour and sew one below each eye.'+(OPT.tusk?' Sew the tusks on each side of the trunk at round 20, sc side up.':'')+' For the tail, chain 12, slip stitch back along it (11), add a tuft and sew it high on the rump.',()=>1,n=>/^(tusk|tail)/.test(n),[-1.35,.1]]]}})(),
+(()=>{
+const OPT={y:'w',edge:'plain'};
+// two sizes of stitch, same finished size. Rows after the middle undo the first half in reverse.
+const Y={
+w:{R:90,W:5.556,H:6.25,full:17,half:36,dec:[5,9,13,17],te:[18,26],tr:27,len:30,q:['Dark yarn, about 150 m','White yarn, about 120 m','4.5 mm hook'],wt:'Worsted weight (4).',g:'16 single crochet and 18 rows should measure 10 × 10 cm.',
+ fin:[7,14,14],tail:[41,11,13,16],sp:[37,26,14],eye:[35,56],ei:4,f:['37–44','47–54'],tl:'45–46',gap:[62,87],gapt:'rows 62–87, or rows 4–29 on the other side',edge:186,xt:3,key:'mantaW'},
+c:{R:70,W:7.14,H:8.33,full:13,half:28,dec:[5,9,13],te:[14,20],tr:22,len:31,q:['Dark yarn, about 130 m','White yarn, about 110 m','5.5 mm hook'],wt:'Chunky weight (5).',g:'12 single crochet and 14 rows should measure 10 × 10 cm.',
+ fin:[5,10,11],tail:[31,8,10,12],sp:[46,32,18],eye:[27,44],ei:3,f:['29–34','37–42'],tl:'35–36',gap:[48,68],gapt:'rows 48–68, or rows 3–23 on the other side',edge:144,xt:2,key:'manta'}};
+let y='w',P,R,W,H,hd,tl,F,B,N;
+const counts=()=>{P=Y[y];({R,W,H}=P);hd={};tl={};const h=R/2;
+ for(let i=2;i<=R;i++){hd[i]=0;tl[i]=0}
+ for(let i=2;i<=P.full;i++)hd[i]=1;for(let i=P.full+1;i<=P.half;i+=2)hd[i]=1;
+ for(const i of P.dec)tl[i]=-1;for(let i=P.te[0];i<=P.te[1];i+=2)tl[i]=1;for(let i=P.tr;i<=h;i++)tl[i]=1;
+ for(let j=h+2;j<=R;j++){hd[j]=-hd[R+2-j];tl[j]=-tl[R+2-j]}
+ F=[0,1];B=[0,1];for(let i=2;i<=R;i++){F[i]=F[i-1]+hd[i];B[i]=B[i-1]+tl[i]}
+ N=F.map((f,i)=>f+B[i])};
+counts();
+const ops=i=>{if(i==1)return['s','s'];const e=i%2==0,a=e?hd[i]:tl[i],z=e?tl[i]:hd[i];
+ const k=v=>v>0?1:v<0?2:0,m=N[i-1]-k(a)-k(z),o=[];if(a)o.push(a>0?'i':'d');for(let q=0;q<m;q++)o.push('s');if(z)o.push(z>0?'i':'d');return o};
+const text=i=>{if(i==1)return'Chain 3. Sc in the 2nd chain from the hook and in the next chain. Clip a marker on the last stitch: that side is the head edge.';
+ const o=ops(i),p=[],nm={i:'increase',d:'decrease'};const s=o.filter(x=>x=='s').length;
+ if(o[0]!='s')p.push(nm[o[0]]);p.push(s==o.length?'sc in all '+s+' stitches':s==1?'1 sc':'sc in next '+s);if(o.length>1&&o.at(-1)!='s')p.push(nm[o.at(-1)]);
+ const t=p.join(', ');return t[0].toUpperCase()+t.slice(1)+'.'};
+const SP=[[0,0,-55],[0,62,-88],[1,30,-125],[1,112,-78],[1,158,-45],[1,70,-28],[1,0,15],[2,0,-108],[2,95,-118],[2,196,-34],[2,118,-28],[2,28,50],[2,0,82]];
+const X=i=>(i-(R+1)/2)*W;
+const PT={},rp=(o,n)=>Array(n).fill(o);
+const variant=()=>{y=OPT.y;counts();const n=N.slice(1),[a,b,k]=P.fin,note={1:'Chain 1 and turn at the start of every row after this one. That chain doesn’t count as a stitch.',2:'Even rows run head to tail, odd rows run tail to head.',[R/2+1]:'You’re at the middle. The second half mirrors the first.'};
+ PT.top={t:'Top panel',n,blo:[],rows:1,note};PT.belly={t:'Belly panel',n,blo:[],rows:1,note};PT.spots={t:'Spots',n:[6,12,18],blo:[],note:{1:'For a small spot, stop here. Make 10.',2:'For a medium spot, stop here. Make 9.',3:'This is a large spot. Make 3. Leave a 25 cm end on every spot for sewing.'}};
+ PT.fin={t:'Head fin',n:[a,...rp(b,k-1)],blo:[],note:{[k]:'Fasten off, press flat and leave unstuffed. To curl it, run a strand up the inner side, pull gently and knot it.'}};PT.tail={t:'Tail',n:[P.tail[0]-1,P.tail[0]-1],blo:[],rows:1,note:{2:'The slip stitch end is the thin tip.'}}};
+const rtext=(k,i)=>{const[a,b]=P.fin,[ch,sl,sc,hc]=P.tail;if(k=='top'||k=='belly')return text(i);if(k=='spots')return['6 sc in a magic ring.','2 sc in each stitch around.','*1 sc in the next stitch, 2 sc in the next* 6 times.'][i-1];if(k=='fin')return i==1?a+' sc in a magic ring.':i==2?'2 sc in each stitch around.':'Sc in each stitch around.';return i==1?'Chain '+ch+'.':'Starting in the 2nd chain from the hook: slip stitch in '+sl+', sc in '+sc+', hdc in '+hc+'.'};
+const rops=(k,i)=>{const[a,b]=P.fin,[ch,sl,sc,hc]=P.tail;if(k=='top'||k=='belly')return ops(i);if(k=='spots')return i==1?rp('s',6):i==2?rp('i',6):rp(['s','i'],6).flat();if(k=='fin')return i==1?rp('s',a):i==2?rp('i',a):rp('s',b);return i==1?rp('l',ch-1):[...rp('l',sl),...rp('s',sc),...rp('h',hc)]};
+// where each spot goes: rows, then stitches in from the head edge
+const spots=()=>[0,1,2].map(q=>['Large: ','Medium: ','Small: '][q]+SP.filter(s=>s[0]==q).map(([z,x,v])=>{const c=R/2,i=x?Math.round((R+1)/2-x/W):c,s=Math.max(1,Math.round(v/H+F[i]+.5));return(x?'rows '+i+' and '+(R+1-i):'middle, rows '+c+'–'+(c+1))+', '+s+' in'}).join('; ')+'.').join('\n');
+const buildManta=()=>{const flat=0;const{V,part,rev,occlude,ball,strand,wool,T}=Yarn,big=y=='c',o={mat:wool(.34,.3),hairs:big?4:3,len:big?4.4:3.4,fuzz:.42,fat:1},ps=[];
+ const top=[],bot=[];for(let i=1;i<=R;i++){top.push(V(X(i),F[i]*H,0));bot.push(V(X(i),-B[i]*H,0))}
+ const sm=a=>a.map((p,i)=>{let s=0,n=0;for(let k=-2;k<=2;k++){const q=a[i+k];if(q){s+=q.y;n++}}return V(p.x,s/n,0)});
+ const ring=[...sm(top),V(253,2,0),...sm(bot).reverse(),V(-253,2,0)];
+ const dist=(x,y)=>{let m=1e9;for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy))),q=(x-a.x-t*dx)**2+(y-a.y-t*dy)**2;if(q<m)m=q}return Math.sqrt(m)};
+ const lift=x=>flat?0:46*(x/250)**2-6;
+ const zf=(x,y,m)=>{if(flat)return 0;const k=1-Math.min(dist(x,y)/80,1);return lift(x)+m*((m>0?5:8)+34*(1-.6*Math.pow(Math.abs(x)/250,1.4))*Math.sqrt(Math.max(0,1-k*k)))};
+ const fr=(x,y,m)=>{const e=3,z=zf(x,y,m),a=Math.max(-1.6,Math.min(1.6,(zf(x+e,y,m)-zf(x-e,y,m))/(2*e))),b=Math.max(-1.6,Math.min(1.6,(zf(x,y+e,m)-zf(x,y-e,m))/(2*e)));return{p:V(x,y,z),dx:V(1,0,a),dy:V(0,1,b),n:V(-a,-b,1).normalize().multiplyScalar(m)}};
+ const panel=(m,name,c)=>{const st=[],ends=[];for(let i=1;i<=R;i++){for(let k=0;k<N[i];k++){const f=fr(X(i),(F[i]-k-.5)*H,m),s=i%2?1:-1;st.push({p:f.p,t:f.dy.clone().normalize().multiplyScalar(-s*m),u:f.dx.clone().normalize().multiplyScalar(s),n:f.n,w:H*Math.min(1.7,f.dy.length()),h:W*Math.min(1.7,f.dx.length()),w0:H,h0:W})}ends.push(st.length)}
+  const p=part(name,st,ends,c,o);ps.push(p);return p};
+ panel(1,'top',0);
+ panel(-1,'belly',1);
+ // edging: one stitch per row end
+ {const L=[],pts=ring.concat(ring[0]);let need=0;for(let i=0;i<ring.length;i++){const a=pts[i],b=pts[i+1],d=a.distanceTo(b);let q=need;while(q<d){L.push([a.clone().lerp(b,q/d),b.clone().sub(a).normalize()]);q+=W*1.12}need=q-d}
+  const st=L.concat(L.map(([p,t])=>[p,t,1])).map(([p,t,q])=>{const n=V(-t.y,t.x,0);return{p:V(p.x,p.y,lift(p.x)+(q?1.5:0)).addScaledVector(n,q?-2.5:4.5),t:V(0,0,1),u:t.clone(),n:n.clone(),w:W*2.4,h:W*1.25,w0:W*1.6,h0:W*1.6}});ps.push(part('edge',st,[st.length],0,o));
+  // edge variations, worked into the P.edge stitches of the joining round
+  if(OPT.edge!='plain'){const n=240*2,per=Yarn.loopLen(ring.map(p=>({p}))),b=[];let i=0,acc=0;for(let k=0;k<n;k++){const q=k/n*per;let a=ring[i],c=ring[(i+1)%ring.length];while(acc+a.distanceTo(c)<q){acc+=a.distanceTo(c);i++;a=ring[i%ring.length];c=ring[(i+1)%ring.length]}const p=a.clone().lerp(c,(q-acc)/a.distanceTo(c)),t=c.clone().sub(a).normalize(),nn=V(-t.y,t.x,0);b.push({p:V(p.x,p.y,lift(p.x)).addScaledVector(nn,8),o:nn,z:V(0,0,1)})}
+   for(let q=0;q<2;q++){const O=b.map((e,k)=>{const v=V(0,0,0);for(let d=-7;d<=7;d++)v.add(b[(k+d+n)%n].o);return v.normalize()});b.forEach((e,k)=>e.o=O[k])}
+   const f=OPT.edge=='ruffle'?Yarn.ruffle(b,[[P.edge*2,'dc']],W,W,big?26:32):Yarn.shells(b,P.edge/6,W*1.15,W,{spread:1.2});ps.push(part('trim',f.st,[f.st.length],3,o))}}
+ // spots follow the surface. All 22 grow together, one round at a time
+ {const st=[],ends=[];for(let q=1;q<=3;q++){for(const[z,x,v]of SP)if(q<=3-z)for(const u of x?[x,-x]:[0]){const n=6*q,k=P.sp[z]/2/(3-z),r=(q-.5)*k;for(let j=0;j<n;j++){const a=(j+q%2*.5)/n*6.2832,f=fr(u+Math.cos(a)*r,-v+Math.sin(a)*r,1),e=f.dx.clone().multiplyScalar(Math.cos(a)).addScaledVector(f.dy,Math.sin(a)).normalize();st.push({p:f.p.addScaledVector(f.n,W*.62),t:e.clone().cross(f.n).normalize(),u:e,n:f.n,w:6.2832*Math.max(r,k*.6)/n,h:k*1.05,w0:k*.9,h0:k*.9})}}ends.push(st.length)}ps.push(part('spots',st,ends,2,o))}
+ // head fins curl inwards, tail trails behind
+ const curve=(pts)=>{const c=new T.CatmullRomCurve3(pts),L=c.getLength();return[s=>{const u=Math.max(0,Math.min(1,s/L));return{c:c.getPointAt(u),T:c.getTangentAt(u),U:V(0,0,1)}},L]};
+ for(const m of[1,-1]){const[at,L]=curve([V(m*12,238,-14),V(m*26,243,-4),V(m*38,226,2),V(m*35,200,2),V(m*29,168,0)]),n=[P.fin[0],P.fin[1],...Array(P.fin[2]-2).fill(P.fin[1])];const q=rev(n,H,L/n.length*1.02,at,{su:.62,dome:.6});ps.push(part(m>0?'fin1':'fin2',q.st,q.ends,0,o))}
+ // tail: a foundation chain, then one row back along it, from the thin tip to the body
+ {const by=-B[R/2]*H,[at,L]=curve([V(0,by+8,-4),V(6,by-60,-14),V(46,by-112,-18),V(98,by-150,-10),V(118,by-212,4)]),[ch,sl,sc]=P.tail,n=ch-1,w=L/n,st=[],put=(j,k,up)=>{const f=at((j+.5)*w),t=f.T.clone().multiplyScalar(up?-1:1),s=V(-f.T.y,f.T.x,0).normalize(),h=Yarn.ST[k].hh*W,d=up?h/2:-W*.2;st.push({p:f.c.clone().addScaledVector(s,d),t,u:up?s:s.clone().negate(),n:V(0,0,1),w,h:up?h:W*.45,w0:W,h0:W,k})};
+  for(let j=0;j<n;j++)put(j,'sl',0);for(let j=0;j<n;j++)put(n-1-j,j<sl?'sl':j<sl+sc?'sc':'hdc',1);ps.push(part('tail',st,[n,2*n],0,o))}
+ occlude(ps.filter(p=>p.name!='spots'),13);
+ const g=new T.Group();ps.forEach(p=>g.add(p.g));
+ for(const m of[1,-1]){const f=fr(m*60,146,1),p=f.p.clone().addScaledVector(f.n,4.5);ps[0].g.add(ball(p,7,'#0b0f14'),ball(p.clone().addScaledVector(f.n,5.2).add(V(-1.8,1.8,.6)),1.9,'#ffffff',.4))}
+ const ln=[];const sew=pts=>{const m=strand(pts.map(([x,v])=>{const f=fr(x,v,-1);return f.p.addScaledVector(f.n,3.4)}),2.6);ps[1].g.add(m);ln.push(m)};
+ for(const m of[1,-1])for(let k=0;k<5;k++)sew([[m*82,112-k*17],[m*64,105-k*17],[m*46,107-k*17]]);sew([[-46,152],[-24,143],[0,140],[24,143],[46,152]]);
+ const box=new T.Box3();ps.forEach(p=>box.union(p.box));return{ps,g,box,by:n=>ps.find(p=>p.name==n),tint:c=>ln.forEach(l=>l.material.color.set(c[0]).convertSRGBToLinear())}};
+return{id:'manta',title:'Manta ray pillow',level:'Confident beginner',blurb:'Two flat panels worked wing tip to wing tip, joined around the edge and stuffed. White spots on top, gills and a smile underneath.',get size(){return'About 45–48 cm across once stuffed, plus a 25 cm tail'},
+ get mats(){return[P.q[0].replace('Dark yarn','Top colour')+', '+P.wt.toLowerCase().replace(/\.$/,'')+', for the top, fins, tail and edge',P.q[1].replace('White yarn','Belly and spot colour')+', same thickness',P.q[2]+'. '+P.g,'200–250 g soft stuffing','Two 12–15 mm safety eyes, or black yarn for a child under 3 or a pet',...(OPT.edge=='plain'?[]:['About 25 m extra yarn for the edge'])]},learn:['chain','ring','sl','sc','hdc','inc','dec','dc','shell','ruffle','join'],
+ sw:[['Top',[['Whale blue','#2f78ad'],['Ocean navy','#33526f'],['Charcoal','#585f67'],['Deep plum','#76528d'],['Teal','#2b8e93']]],['Belly',[['White','#e3e3de'],['Cream','#efe0c2'],['Pale blue','#c5dcea'],['Pink','#f2b6c4']]],['Spots',[['White','#ecece8'],['Yellow','#f4c542'],['Coral','#f2705f'],['Aqua','#8fd6d0']]],['Edge trim',[['Same as top',null],['White','#ecece8'],['Coral','#f2705f'],['Teal','#3a9b9b']]]],pal:c=>[c[0],c[1],c[2],c[3]||c[0]],
+ opts:[['y','Yarn',[['w','Worsted'],['c','Chunky']]],['edge','Edge',[['plain','Plain'],['ruffle','Ruffle'],['shell','Shells']]]],
+ OPT,PT,variant,rtext,rops,build:buildManta,pieces:()=>['top','belly','spots','fin1','fin2','tail'],view:{yaw:-.32,pitch:-.72,zoom:1.62},pv:{top:[-.15,-.45],belly:[Math.PI-.15,-.45],spots:[-.2,-.5],fin:[-.5,-.35],tail:[-.15,-.35]},yarnOf:k=>k=='belly'?'Belly colour':k=='spots'?'Spot colour':'Top colour',base:{spots:n=>n=='top'},late:'top',fit:1,pz:{tail:.92},
+ steps:()=>[['Sew on the spots','Find the rows, then count stitches in from the head edge. That stitch is the middle of the spot. Two row numbers mean one spot on each wing.\n'+spots()+'\nPin them all first and step back to check the balance.',n=>/^(top|spots)/.test(n),n=>n=='spots',[-.1,-.35]],
+  ['Add the face','Fit the eyes on the top panel at rows '+P.eye.join(' and ')+', '+P.ei+' stitches in from the head edge. On the belly panel, embroider 5 gill lines on each side and a smile near the head edge.',n=>n=='belly',()=>0,[Math.PI-.1,-.35]],
+  ['Stack the layers','Put the panels wrong sides together with both head edges at the top. Slip the open end of one fin between them at rows '+P.f[0]+' and the other at rows '+P.f[1]+'. Slip the thick end of the tail in at rows '+P.tl+' on the tail edge. Pin everything.',n=>!/^(edge|trim)/.test(n),n=>/^(fin|tail)/.test(n),[-.32,-.6]],
+  ['Join the edge','Leave a gap of about 14 cm on the tail edge of one wing: '+P.gapt+'. With the top colour and the top facing you, start at one end of the gap and work away from it. Make 1 sc in each row end through all layers, with '+P.xt+' extra sc at each wing tip. Stop at the other end of the gap. It’s about '+P.edge+' stitches in all once the gap is closed.',n=>n!='trim',n=>n=='edge',[-.32,-.72]],
+  ['Stuff and close','Fill the closed wing first, then the body, then the wing with the gap. Pack the middle well and taper to almost nothing at the tips so the wings can curve. Crochet the gap closed'+(OPT.edge=='plain'?', fasten off and hide the end inside.':', and keep the yarn attached for the edge.'),n=>n!='trim',()=>0,[-.5,-.3]],
+  ...(OPT.edge=='ruffle'?[['Add the ruffle','Chain 2, then work 2 dc into every stitch around, through the outer edge only ('+P.edge*2+'). Slip stitch to join and fasten off. The doubled stitches make the edge ripple by itself.',()=>1,n=>n=='trim',[-.32,-.72],'ruffle']]:OPT.edge=='shell'?[['Add the shells','Adjust the last few stitches of the joining round to a multiple of 6 ('+P.edge+'). Then work *skip 2, 5 dc in the next stitch, skip 2, slip stitch in the next* '+P.edge/6+' times. Fasten off.',()=>1,n=>n=='trim',[-.32,-.72],'shell']]:[])]}})()];
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),press=(i,v)=>$(i).setAttribute('aria-pressed',!!v),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---- saved state: this browser at once, and the person's own private record when signed in ----
+let S={t:0,learned:{},uk:0,left:0,speed:2,grain:'line',proj:{}},store=null,tm=0;try{const o=JSON.parse(localStorage.crochetStudio||'0');if(o&&o.proj)S={...S,...o}}catch(e){}
+const save=()=>{S.t=Date.now();try{localStorage.crochetStudio=JSON.stringify(S)}catch(e){}clearTimeout(tm);if(store)tm=setTimeout(()=>store.set({json:JSON.stringify(S)}).catch(()=>{}),900)};
+(async()=>{try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const d=db.doc('data/users/'+id+'/progress'),s=await d.get();if(s.exists){const o=JSON.parse(s.data().json||'0');if(o&&o.proj&&o.t>S.t){S={...S,...o};try{localStorage.crochetStudio=JSON.stringify(S)}catch(e){}PROJECTS.forEach(load);route()}store=d}else if(!s.metadata?.fromCache){store=d;if(S.t)save()}}catch(e){}})();
+const tx=t=>S.uk?toUK(t):t,has=typeof Yarn!='undefined'&&!!Yarn;
+const nameOf=id=>{const l=LES[id];return TERMS[id]?TERMS[id][S.uk?1:0]:tx(l.name)+(l.ab?' ('+tx(l.ab)+')':'')},shortOf=id=>TERMS[id]?TERMS[id][S.uk?1:0].replace(/ \(.*/,''):tx(LES[id].name);
+// ---- one animation loop for lessons and for the stitch view in build mode ----
+let lab=null,li=0,ltm=0,play=!calm,lcv=null,raf=0,last=0,onStep=()=>{};
+const setLab=(id,cv)=>{if(!lab||lab.L.id!=id){if(lab)lab.free();lab=Lab.make(LES[id]);li=0;ltm=0;}lcv=cv;cancelAnimationFrame(raf);last=0;drawLab();onStep();tick()};
+const stopLab=()=>{cancelAnimationFrame(raf);raf=0;lcv=null};
+const drawLab=()=>{if(lab&&lcv&&lcv.clientWidth)lab.draw(li,Math.min(1,ltm),lcv,{left:S.left,ratio:lcv.dataset.r?+lcv.dataset.r:.72})};
+const tick=()=>{cancelAnimationFrame(raf);if(!lcv||!play)return;raf=requestAnimationFrame(function f(now){if(!lcv||!play)return;const dt=last?Math.min(.05,(now-last)/1e3):0;last=now;let v=[.55,1,1.7][S.speed-1];const R=lab.L.rep;if(R&&li>=R[0]+R[1]&&li<R[0]+R[1]*(R[2]-1))v*=1.8;
+  ltm+=dt*v/lab.dur[li];if(ltm>1.16){ltm=0;li=(li+1)%lab.F.length;onStep()}drawLab();if($('v-learn').hidden==false&&!scrubbing){const T=lab.dur.reduce((a,b)=>a+b),q=lab.dur.slice(0,li).reduce((a,b)=>a+b,0)+lab.dur[li]*Math.min(1,ltm);$('scr').value=Math.round(q/T*1000)}raf=requestAnimationFrame(f)})};
+const jump=(i,t=0)=>{li=(i+lab.F.length)%lab.F.length;ltm=t;onStep();drawLab()};
+let scrubbing=0;
+// ---- learn ----
+let cur='slip',swg=null;const sview={yaw:-.4,pitch:.25};
+const di=(L,i)=>{const R=L.rep;if(!R)return i;const[a,n,k]=R;return i<a?i:i<a+n*k?a+(i-a)%n:a+n+(i-a-n*k)};
+const swatch=t=>{const{V,T,part,rev,shells,ruffle,ringBase,wool,ST}=Yarn,O={mat:wool(.34,.3),hairs:4,len:3,fuzz:.42,fat:1},w=8,g=new T.Group(),bx=new T.Box3(),ps=[],pal=['#6fa8dc','#e2577a','#f2c14e'],add=(st,c)=>{if(!st.length)return;const p=part('s',st,[st.length],c,O);p.paint(pal);g.add(p.g);bx.union(p.box);ps.push(p)};
+ if(t=='disc'||t=='ruffle'||t=='shell'){add(rev(t=='disc'?[6,12,18,24]:[6,12,18,24,30,36],w,w,()=>({c:V(0,0,0),T:V(0,-1,0),U:V(1,0,0)}),{flat:1}).st,t=='disc'?1:0);if(t!='disc'){const b=ringBase(V(0,0,0),36*w/6.283,V(0,1,0),0,360,-1);add(t=='shell'?shells(b,6,w*1.5,w,{spread:1.1}).st:ruffle(b,[[72,'dc']],w,w,11).st,1)}return{g,bx,ps,v:{yaw:-.3,pitch:.9,zoom:1.3}}}
+ const A=[[],[],[]];let y=0;const row=(C,f,x0=0)=>{const k0=f(0),h=w*Math.max(...Array.from({length:C},(_,c)=>ST[f(c)].hh));for(let c=0;c<C;c++){const k=f(c),hh=w*ST[k].hh;A[t=='stripe'?(y>30?2:1):k==t||(k=='sl'&&t=='ch')?1:0].push({p:V((c-C/2+.5)*w+x0,y+hh/2,0),t:V(1,0,0),u:V(0,1,0),n:V(0,0,1),w,h:k=='bobble'||k=='sc'?h:hh,w0:w,h0:w,k,d:k=='bobble'?w*1.4:0})}y+=h*.97};const C=10,sc=()=>row(C,()=>'sc');
+ if(t=='ch')row(12,()=>'sl');else if(t=='inc'||t=='dec'){for(let i=0;i<7;i++)row(t=='inc'?5+i:11-i,()=>'sc')}else if(t=='bobble'){sc();for(let i=0;i<3;i++){row(C,c=>(c+i*2)%4==2?'bobble':'sc');sc()}}else if(t=='fp')for(let i=0;i<3;i++)row(C,c=>c%2?'fp':'dc');else if(t=='stripe')for(let i=0;i<7;i++)sc();else{sc();sc();const n=Math.min(9,Math.round(6/ST[t].hh));for(let i=0;i<n;i++)row(C,()=>t)}
+ A.forEach((a,i)=>add(a,i));return{g,bx,ps,v:{yaw:-.4,pitch:.25,zoom:1.3}}};
+const drawSw=()=>{if(swg)Yarn.shot(swg.g,$('sw'),{box:swg.bx,...swg.v,yaw:sview.yaw,pitch:sview.pitch,ratio:.72})};
+const toc=()=>{const G=[...new Set(LESSONS.map(l=>l.g))];$('toc').innerHTML=G.map(g=>`<h3>${g}</h3><div class="c">${LESSONS.filter(l=>l.g==g).map(l=>`<button data-l="${l.id}" aria-current="${l.id==cur}"><span>${shortOf(l.id)}</span><span>${S.learned[l.id]?'✓':''}</span></button>`).join('')}</div>`).join('');$('pickl').innerHTML=LESSONS.map(l=>`<button data-l="${l.id}" aria-current="${l.id==cur}">${shortOf(l.id)}${S.learned[l.id]?' ✓':''}</button>`).join('')};
+for(const i of['toc','pickl','pl','lu'])$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l)location.hash='learn-'+b.dataset.l;if(b.dataset.p)location.hash='project-'+b.dataset.p});
+const showLesson=id=>{cur=id;const L=LES[id];toc();const pb=$('pickl').querySelector('[aria-current=true]');if(pb)$('pickl').scrollLeft=pb.offsetLeft-$('pickl').offsetLeft-60;$('lt').textContent=shortOf(id);$('lw').textContent=tx(L.why);$('ln').innerHTML=TERMS[id]?`US: ${TERMS[id][0]}<br>UK: ${TERMS[id][1]}`:esc(nameOf(id));$('lg').textContent=tx(L.tip);
+ const u=PROJECTS.filter(p=>p.learn.includes(id));$('lu').innerHTML=u.length?u.map(p=>`<button data-p="${p.id}">${p.title}</button>`).join(''):'<span class="s">Handy for future projects.</span>';$('ld').textContent=S.learned[id]?'Learned ✓':'Mark as learned';press('ld',S.learned[id]);
+ play=!calm;onStep=lessonStep;setLab(id,$('lcv'));if(swg)swg.ps.forEach(p=>p.free());swg=has&&L.sw?swatch(L.sw):null;$('swb').hidden=!swg;if(swg){Object.assign(sview,{yaw:swg.v.yaw,pitch:swg.v.pitch});drawSw()}list();lessonStep()};
+const capOf=i=>{const L=lab.L;return tx(caption(L,lab.F,i))+(i==lab.F.length-1&&L.end?' '+tx(L.end):'')};
+const list=()=>{const L=lab.L,seen=new Set(),o=[];lab.F.forEach((f,i)=>{const d=di(L,i);if(!seen.has(d)){seen.add(d);const R=L.rep,rp=R&&i==R[0]+R[1]-1?` <b>Repeat ${R[2]} times in all.</b>`:'';o.push(`<li><button data-i="${i}" data-d="${d}"><i>${o.length+1}</i><span>${esc(capOf(i))}${rp}</span></button></li>`)}});$('steps').innerHTML=o.join('')};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){jump(+b.dataset.i);if(!play){play=true;pl()}else tick();tick()}};
+const pl=()=>{$('lp').textContent=play?'Pause':'Play'};
+const lessonStep=()=>{if(!lab||$('v-learn').hidden)return;$('cap').textContent=capOf(li);const n=lab.F[li].n;$('loops').textContent=n==1?'1 loop on the hook':n+' loops on the hook';const d=di(lab.L,li);$('steps').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',+b.dataset.d==d));pl();[1,2,3].forEach(k=>press('sp-'+k,S.speed==k))};
+$('lp').onclick=()=>{play=!play;last=0;pl();tick()};$('lb').onclick=()=>{play=false;pl();jump(ltm>.25?li:li-1)};$('lf').onclick=()=>{if(play){jump(li+1);return}
+ // step on by one move, showing it happen
+ const from=ltm>=1?li+1:li;jump(from,0);const t0=performance.now(),d=lab.dur[li]*1000,me=li;(function f(){if(li!=me||play||!lcv)return;ltm=Math.min(1,(performance.now()-t0)/d);drawLab();if(ltm<1)requestAnimationFrame(f)})()};
+[1,2,3].forEach(k=>$('sp-'+k).onclick=()=>{S.speed=k;save();lessonStep()});
+$('scr').oninput=e=>{play=false;pl();scrubbing=1;const T=lab.dur.reduce((a,b)=>a+b);let q=e.target.value/1000*T,i=0;while(i<lab.dur.length-1&&q>lab.dur[i]){q-=lab.dur[i];i++}const ch=i!=li;li=i;ltm=q/lab.dur[i];if(ch)onStep();drawLab();scrubbing=0};
+$('ld').onclick=()=>{S.learned[cur]=!S.learned[cur];save();toc();$('ld').textContent=S.learned[cur]?'Learned ✓':'Mark as learned';press('ld',S.learned[cur])};
+$('lx').onclick=()=>{const i=LESSONS.findIndex(l=>l.id==cur);location.hash='learn-'+LESSONS[(i+1)%LESSONS.length].id;scrollTo(0,0)};
+// ---- projects ----
+const kind=p=>p.replace(/\d$/,''),st=P=>S.proj[P.id]=S.proj[P.id]||{c:P.sw.map(()=>0),o:{},r:{},p:null,k:0},load=P=>{Object.assign(P.OPT,st(P).o);P.variant()};PROJECTS.forEach(load);
+const palette=P=>P.pal(P.sw.map(([,v],i)=>(v[st(P).c[i]]||v[0])[1])),models={};
+const paint=(P,M)=>{const c=palette(P);M.ps.forEach(p=>[p,...(p.extra||[])].forEach(q=>q.paint(c)));if(M.tint)M.tint(c)},model=P=>{if(!has)return null;if(!models[P.id]){models[P.id]=P.build();paint(P,models[P.id])}return models[P.id]},drop=P=>{const M=models[P.id];if(M)M.ps.forEach(p=>p.free());delete models[P.id]};
+const full=M=>{M.ps.forEach(p=>{p.g.visible=true;p.g.position.set(0,0,0);p.upto();p.g.children.slice(p.g.userData.base).forEach(k=>k.visible=true)})};
+const lines=(P,p)=>{if(p=='_end')return P.steps().length;return P.PT[kind(p)].n.length},lab1=(P,p)=>p=='_end'?'Put it together':P.PT[kind(p)].t+(/\d$/.test(p)?' '+p.slice(-1):''),done=(P,p)=>(st(P).r[p]||1)>lines(P,p),pcs=P=>[...P.pieces(),'_end'];
+const prog=P=>{let a=0,b=0;pcs(P).forEach(p=>{const n=lines(P,p);b+=n;a+=Math.min(n,(st(P).r[p]||1)-1)});return Math.round(a/b*100)};
+const cards=()=>{$('cards').innerHTML=PROJECTS.map(P=>{const g=prog(P);return`<article><canvas id="c-${P.id}" role="img" aria-label="${P.title}"></canvas><div class="b"><h2>${P.title}</h2><p class="s" style="margin:0">${P.level}. ${P.size}.</p><p>${P.blurb}</p><div class="r"><button class="go" data-b="${P.id}">${g>=100?'Finished ✓':g?'Carry on, '+g+'% done':'Build it'}</button><button data-p="${P.id}">Design</button></div></div></article>`}).join('');
+ if(has)PROJECTS.forEach((P,i)=>setTimeout(()=>{const c=$('c-'+P.id);if(!c||$('v-projects').hidden)return;const M=model(P);full(M);Yarn.shot(M.g,c,{box:M.box,...P.view,ratio:.72})},i*30))};
+$('cards').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=(b.dataset.b?'build-':'project-')+(b.dataset.b||b.dataset.p)};
+let P=null;const dv={yaw:0,pitch:0},bv={yaw:0,pitch:0};let show='model',scope='piece',bplay=0,bt=0;
+const drawD=()=>{const M=model(P);if(!M)return;full(M);Yarn.shot(M.g,$('dcv'),{box:M.box,...P.view,yaw:dv.yaw,pitch:dv.pitch,ratio:.8})};
+const design=()=>{$('pb').textContent=P.blurb;$('ps').textContent=P.size;$('pm').innerHTML=P.mats.map(m=>`<li>${m}</li>`).join('');$('pl').innerHTML=P.learn.map(l=>`<button data-l="${l}">${shortOf(l)}${S.learned[l]?' ✓':''}</button>`).join('');
+ $('ops').innerHTML=P.sw.map(([t,v],i)=>`<div class="r" role="group" aria-label="${t} colour"><b class="k">${t}</b>${v.map(([n,h],j)=>`<button class="sw" data-c="${i},${j}" aria-label="${n}" title="${n}" aria-pressed="${st(P).c[i]==j}" style="background:${h||palette(P)[0]}">${h?'':'='}</button>`).join('')}</div>`).join('')+P.opts.map(([k,t,v])=>`<div class="r" role="group" aria-label="${t}"><b class="k">${t}</b>${v.map(([x,l])=>`<button data-o="${k},${x}" aria-pressed="${P.OPT[k]==x}">${l}</button>`).join('')}</div>`).join('')+(P.slides||[]).map(([k,t,a,b,f])=>`<div><label for="sl-${k}"><b>${t}:</b> <span id="sv-${k}">${f(P.OPT[k]||(k=='tusk'?2:0))}</span></label><input type="range" id="sl-${k}" data-s="${k}" min="${a}" max="${b}" value="${P.OPT[k]||a}"></div>`).join('')};
+$('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){const[i,j]=b.dataset.c.split(',').map(Number);st(P).c[i]=j;const M=model(P);if(M)paint(P,M)}else{const[k,x]=b.dataset.o.split(',');P.OPT[k]=isNaN(+x)?x:+x;st(P).o={...P.OPT};P.variant();drop(P)}save();design();drawD()};
+let stm=0;$('ops').oninput=e=>{const k=e.target.dataset.s;if(!k)return;const d=P.slides.find(s=>s[0]==k),v=+e.target.value;$('sv-'+k).textContent=d[4](v);clearTimeout(stm);stm=setTimeout(()=>{P.OPT[k]=d[5](v);st(P).o={...P.OPT};P.variant();drop(P);save();drawD()},160)};
+// ---- build mode ----
+const SYM={s:['sc','M5 6l10 10M15 6L5 16'],h:['hdc','M10 4v15M4 4h12'],t:['dc','M10 3v16M4 3h12M6 13l8-4'],i:['inc','M3 4l7 14l7-14'],d:['invdec','M3 18l7-14l7 14'],b:['bobble','M10 3c7 4 7 12 0 16c-7-4-7-12 0-16M10 3v16'],l:['sl','M7 11a3 3 0 1 0 6 0a3 3 0 1 0-6 0']};
+const cp=()=>{const s=st(P);if(!s.p||!pcs(P).includes(s.p))s.p=pcs(P)[0];return s.p},cl=()=>st(P).r[cp()]||1;
+const stitchFor=(p,r,k)=>{if(p=='_end')return'join';const o=P.rops(kind(p),r)[k]||'s',T=P.PT[kind(p)],B=T.blo&&T.blo.includes(r);if(o=='i'&&P.id=='coaster')return'ruffle';if(o=='s'&&B)return'blo';if(o=='d'&&T.rows)return'dec';if(o=='l'&&r==1)return'chain';return SYM[o][0]};
+const lineText=(p,r)=>p=='_end'?P.steps()[r-1][1]:P.rtext(kind(p),r);
+let hk=null;
+const drawB=()=>{if(show!='model'||!P||$('bz').hidden)return;const M=model(P);if(!M)return;const p=cp(),r=cl(),n=lines(P,p),fin=r>n,k=kind(p),s=st(P),c=palette(P);full(M);let box=null,yv={...bv};
+ if(p=='_end'){const Q=P.steps()[Math.min(r,n)-1];M.ps.forEach(q=>{q.g.visible=!!(fin||Q[2](q.name));if(!fin&&Q[3](q.name))q.paint(c,-1,'#ff7d68');if(P.late&&P.late==q.name&&r==1&&!fin)q.g.children.slice(q.g.userData.base).forEach(x=>x.visible=false)});let bx=M.box;if(P.fit){bx=new Yarn.T.Box3();M.ps.forEach(q=>{if(q.g.visible)bx.union(q.box)})}Yarn.shot(M.g,$('bcv'),{box:bx,...P.view,...(P.fit?{zoom:wide()?1.3:1.35}:{}),yaw:bv.yaw,pitch:bv.pitch,ratio:ratioB()});paint(P,M);return}
+ const main=M.by(p),J=P.joins&&P.joins[k],B=P.base&&P.base[k],isP=n=>pcs(P).includes(n),vis=n=>{if(n==p)return 1;if(J){const a=J(n);if(a)return r>=a}if(B&&B(n,p))return 1;if(scope=='all'){if(isP(n))return done(P,n)&&!(P.joins&&Object.keys(P.joins).some(m=>P.joins[m](n)&&!done(P,m)&&m!=p&&(s.r[m]||1)<P.joins[m](n)&&0));const m=n.match(/^(rim|frill)(\d)/);if(m)return done(P,'earo'+m[2])}return 0};
+ box=new Yarn.T.Box3();M.ps.forEach(q=>{const v=vis(q.name);q.g.visible=!!v;if(q.name==p||scope=='all'&&v||(J&&J(q.name))||(B&&B(q.name,p)))box.union(q.box);const face=(P.faceAt||{})[kind(q.name)];q.g.children.slice(q.g.userData.base).forEach(x=>x.visible=q.name==p?(face?r>face:fin):P.late!=q.name)});
+ const ops=fin?[]:P.rops(k,r),st1=(main.ends[r-1]??main.st.length),st0=r>1?main.ends[Math.min(r,n)-2]??0:0;let cnt=fin?main.st.length:st1;if(!fin&&S.grain=='stitch'){const w=ops.map(o=>o=='i'?2:1),tot=w.reduce((a,b)=>a+b,0),got=w.slice(0,s.k).reduce((a,b)=>a+b,0);cnt=st0+Math.round((st1-st0)*got/tot)}
+ main.paint(c,fin?-1:r-1);main.count(cnt);
+ if(!fin&&cnt>0){if(!hk){hk=new Yarn.T.Group();hk.add(Lab.hookMesh())}const q=main.st[Math.min(cnt,main.st.length)-1],w=q.w0,d=q.n.clone().multiplyScalar(.8).addScaledVector(q.t,.75).addScaledVector(q.u,.25).normalize(),a=q.p.clone().addScaledVector(q.n,w*.75).addScaledVector(q.u,w*.5);Lab.place(hk.children[0],{p:[a.x,a.y,a.z],d:[d.x,d.y,d.z]});hk.children[0].matrix.scale(new Yarn.T.Vector3(w,w,w));M.g.add(hk)}
+ Yarn.shot(M.g,$('bcv'),{box,yaw:bv.yaw,pitch:bv.pitch,ratio:ratioB(),zoom:scope=='all'?1.3:(P.pz||{})[k]||1.18});if(hk)M.g.remove(hk);main.paint(c)};
+const pvOf=(p,r)=>{const v=P.pv[kind(p)];return typeof v=='function'?v(r):v},wide=()=>innerWidth>=860,ratioB=()=>wide()?Math.min(.95,(innerHeight-60)/Math.max(300,$('pane').clientWidth)):Math.min(.78,innerHeight*.4/innerWidth);
+const turnTo=()=>{const p=cp(),v=p=='_end'?P.steps()[Math.min(cl(),lines(P,p))-1][4]:scope=='all'?[P.view.yaw,P.view.pitch]:pvOf(p,cl())||[-.5,.3];[bv.yaw,bv.pitch]=v};
+const strip=()=>{const p=cp(),r=cl();if(p=='_end'||r>lines(P,p)){$('strip').innerHTML='';return}const o=P.rops(kind(p),r);$('strip').innerHTML=o.map((x,i)=>`<button data-k="${i}" aria-label="${shortOf(stitchFor(p,r,i))}, stitch ${i+1}"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="${SYM[x][1]}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')};
+const marks=()=>{const k=S.grain=='stitch'?st(P).k:-1;$('strip').querySelectorAll('button').forEach((b,i)=>b.className=k<0?'':i<k-1?'dn':i==k-1?'at':'')};
+let focusK=0;
+const stitchNow=()=>{const p=cp(),r=cl();if(p=='_end')return(P.steps()[Math.min(r,lines(P,p))-1]||[])[5]||'join';if(r>lines(P,p))return'sc';const o=P.rops(kind(p),r);let k=S.grain=='stitch'?Math.max(0,st(P).k-1):focusK;if(S.grain!='stitch'&&!focusK){k=o.findIndex(x=>x!='s'&&x!='h');if(k<0)k=0}return stitchFor(p,r,k)};
+const showIt=()=>{press('w-model',show=='model');press('w-stitch',show=='stitch');$('scope').hidden=show!='model';$('w-les').hidden=show=='model';if(!has&&show=='model'){stopLab();$('pn').textContent='The 3D view can’t run in this browser.';return}
+ if(show=='stitch'){const id=stitchNow();$('bcv').dataset.r=ratioB();play=true;onStep=()=>{if(show=='stitch')$('pn').textContent=shortOf(id)+': '+tx(caption(lab.L,lab.F,li))};setLab(id,$('bcv'))}else{stopLab();const p=cp();$('pn').textContent=p=='_end'?'Everything together':lab1(P,p)+', '+(done(P,p)?'finished':'coral is the line you’re on');drawB()}};
+const build=(full1=1)=>{const p=cp(),r=cl(),n=lines(P,p),fin=r>n,s=st(P),K=kind(p),T=P.PT[K],W=p=='_end'?'Step':T.rows?'Row':'Round';
+ $('nr').textContent=fin?(p=='_end'?'All done!':lab1(P,p)+' finished'):`${W} ${r} of ${n}`+(p=='_end'?': '+P.steps()[r-1][0]:'');$('nd').textContent=fin?(p=='_end'?'You’ve made the whole thing. Weave in any last ends.':'Go on to the next piece.'):tx(lineText(p,r));
+ $('nx').textContent=fin||p=='_end'?'':`${T.n[r-1]} stitches at the end. ${P.yarnOf(K,r).replace(/\.?$/,'.')}`;const nt=!fin&&p!='_end'&&T.note[r]||'';$('nn').textContent=tx(nt);$('nn').hidden=!nt;
+ press('g-line',S.grain=='line');press('g-stitch',S.grain=='stitch');press('s-piece',scope=='piece');press('s-all',scope=='all');$('bn').textContent=fin?(p=='_end'?'Finished':'Next piece'):S.grain=='stitch'&&p!='_end'?'Next stitch':'Next '+W.toLowerCase();$('bp').textContent=bplay?'Pause':'Play';
+ if(full1){$('pcs').innerHTML=pcs(P).map(q=>`<button data-q="${q}" aria-current="${q==p}">${lab1(P,q)}${done(P,q)?' ✓':''}</button>`).join('');const b=$('pcs').querySelector('[aria-current=true]');$('pcs').scrollLeft=b.offsetLeft-$('pcs').offsetLeft-40;
+  $('lines').innerHTML=Array.from({length:n},(_,i)=>`<li><button data-r="${i+1}" class="${i+1<r?'dn':''}" aria-current="${i+1==r}"><b>${i+1<r?'✓':i+1}</b><span>${p=='_end'?'<b>'+P.steps()[i][0]+'</b>':esc(tx(lineText(p,i+1)))+(T.n[i]?' ('+T.n[i]+')':'')}</span></button></li>`).join('');const c=$('lines').querySelector('[aria-current=true]');if(c&&wide())$('lines').scrollTop=c.offsetTop-$('lines').offsetTop-60;strip()}
+ marks();showIt()};
+const setLine=(r,k)=>{const s=st(P),p=cp();if(p!='_end'&&scope=='piece'&&String(pvOf(p,r))!=String(pvOf(p,s.r[p]||1))){s.r[p]=r;turnTo()}s.r[p]=Math.max(1,Math.min(lines(P,p)+1,r));s.k=k==null?(S.grain=='stitch'?1:0):k;focusK=0;if(p=='_end')turnTo();save();build()};
+const nextPiece=()=>{const a=pcs(P),i=a.indexOf(cp());if(i<a.length-1){st(P).p=a[i+1];st(P).k=S.grain=='stitch'?1:0;turnTo();save();build();return 1}return 0};
+const fwd=()=>{const p=cp(),r=cl(),n=lines(P,p),s=st(P);if(r>n)return nextPiece();if(S.grain=='stitch'&&p!='_end'){const m=P.rops(kind(p),r).length;if(s.k<m){s.k++;save();build(0);return 1}}setLine(r+1);return 1};
+const back=()=>{const p=cp(),r=cl(),s=st(P);if(S.grain=='stitch'&&p!='_end'&&s.k>1){s.k--;save();build(0);return}if(r>1){const q=r-1;setLine(q,S.grain=='stitch'&&p!='_end'?P.rops(kind(p),q).length:0)}};
+const stopB=()=>{bplay=0;clearInterval(bt);if(P&&!$('bz').hidden)$('bp').textContent='Play'};
+$('bn').onclick=()=>{stopB();fwd()};$('bb').onclick=()=>{stopB();back()};$('bp').onclick=()=>{if(bplay){stopB();return}if(show!='model'){show='model'}bplay=1;build(0);bt=setInterval(()=>{if(!fwd()||done(P,cp()))stopB()},S.grain=='stitch'?150:950)};
+for(const g of['line','stitch'])$('g-'+g).onclick=()=>{stopB();S.grain=g;st(P).k=g=='stitch'?1:0;save();build()};
+for(const w of['model','stitch'])$('w-'+w).onclick=()=>{show=w;stopB();showIt()};for(const w of['piece','all'])$('s-'+w).onclick=()=>{scope=w;turnTo();build(0)};
+$('w-les').onclick=()=>location.hash='learn-'+stitchNow();
+$('strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopB();focusK=+b.dataset.k;if(S.grain=='stitch'){st(P).k=focusK+1;save()}show='stitch';build(0)};
+$('pcs').onclick=e=>{const b=e.target.closest('button');if(b){stopB();st(P).p=b.dataset.q;st(P).k=S.grain=='stitch'?1:0;turnTo();save();build()}};$('lines').onclick=e=>{const b=e.target.closest('button');if(b){stopB();setLine(+b.dataset.r)}};
+$('up').onclick=()=>location.hash='projects';$('m-design').onclick=()=>location.hash='project-'+P.id;$('m-build').onclick=$('start').onclick=()=>{location.hash='build-'+P.id;scrollTo(0,0)};
+// ---- views ----
+const route=()=>{const h=location.hash.slice(1),[a,b]=[h.split('-')[0],h.split('-').slice(1).join('-')],v=a=='project'||a=='build'?'project':a=='projects'?'projects':'learn';stopLab();stopB();for(const x of['learn','projects','project'])$('v-'+x).hidden=x!=v;$('n-learn').setAttribute('aria-pressed',v=='learn');$('n-projects').setAttribute('aria-pressed',v!='learn');press('t-us',!S.uk);press('t-uk',S.uk);press('lefty',S.left);
+ if(v=='learn')showLesson(LES[b]?b:cur);if(v=='projects')cards();if(v=='project'){P=PROJECTS.find(q=>q.id==b)||PROJECTS[0];$('pt').textContent=P.title;const B=a=='build';$('dz').hidden=B;$('bz').hidden=!B;press('m-design',!B);press('m-build',B);if(B){show='model';turnTo();build()}else{Object.assign(dv,{yaw:P.view.yaw,pitch:P.view.pitch});design();drawD()}}};
+$('n-learn').onclick=()=>location.hash='learn-'+cur;$('n-projects').onclick=()=>location.hash='projects';$('t-us').onclick=()=>{S.uk=0;save();route()};$('t-uk').onclick=()=>{S.uk=1;save();route()};$('lefty').onclick=()=>{S.left=S.left?0:1;save();route()};
+if(has){Yarn.spin($('sw'),sview,drawSw);Yarn.spin($('dcv'),dv,drawD);Yarn.spin($('bcv'),bv,()=>show=='stitch'?drawLab():drawB());
+ let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!=w){w=innerWidth;if(!$('v-learn').hidden){drawLab();drawSw()}else if(!$('v-project').hidden){$('bz').hidden?drawD():showIt()}else cards()}})}
+document.addEventListener('visibilitychange',()=>{last=0});addEventListener('hashchange',route);route();
+}
+
+</script></body></html>
