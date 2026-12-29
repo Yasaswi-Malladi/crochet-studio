@@ -6,8 +6,6 @@ For an agent or developer picking up this project. Written 29 December 2026.
 
 A single-page crochet tutorial app. No framework, no build dependencies, no backend. `build.py` pastes the files in `src/` into `src/app.html` and writes one self-contained `index.html`. The only runtime dependency is three.js r128 (UMD) from cdnjs, plus Google Fonts.
 
-A private copy is hosted as a Claude artifact: https://claude.ai/artifact/LaR2fpSGYR8oAspoQQPquu. Only the owner can open it.
-
 ## What the owner has asked for
 
 - Use a mix of stitch types, edgings and ruffles, not single crochet all the time.
