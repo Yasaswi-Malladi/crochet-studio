@@ -15,7 +15,7 @@ A private copy is hosted as a Claude artifact: https://claude.ai/artifact/LaR2fp
 - Joins must look smooth (limbs grown from or crocheted into the body, not stuck on), and proportions must look nice.
 - Build it mode: instructions on one side, the work in progress on the other, growing **line by line**. Line by line matters most.
 - Any stitch can be watched being made from inside a project.
-- Clean illustrated animation for the stitches. An earlier 3D yarn simulation was dropped because it had visible artifacts.
+- Clean illustrated animation for the stitches, with smooth curves, no sharp corners, and crossings that clearly show which strand is on top. A 3D-rendered yarn simulation and a flat hand-layered version were both rejected.
 - It should feel like one cohesive tutorial app, with every project inside it.
 
 ## Files
@@ -24,7 +24,7 @@ A private copy is hosted as a Claude artifact: https://claude.ai/artifact/LaR2fp
 | --- | --- |
 | `src/app.html` | Page shell and CSS, with `/*YARN*/`-style slots that `build.py` fills |
 | `src/app.js` | Routing, lesson player, design view, build mode, saved progress |
-| `src/stitchanim.js` | `Lab`: the 2D animation engine for stitches, plus the small 3D hook used in build mode |
+| `src/stitchanim.js` | `Lab`: the animation engine for stitches, plus the small 3D hook used in build mode |
 | `src/lessons.js` | The 20 lessons, captions, and US to UK conversion (`toUK`) |
 | `src/yarn3d.js` | `Yarn`: three.js stitch meshes, `loft`, `rev`, `ruffle`, `shells`, `part`, `shot` |
 | `src/projects.js` | One entry per project |
@@ -52,6 +52,15 @@ Add an entry to `PROJECTS` that returns:
 
 A lesson is a string of moves: `W` yarn over before inserting, `I` insert, `Y` yarn over and catch, `U` pull up a loop, `Tn` pull through n loops, `X` pull through stitch and loop, `N` next stitch, `L` back into the same stitch, `C` change colour, `D` long loop at the back, `R` lay a ring, `Pn` pull the ring closed to radius n. Captions come from the moves; override them with `say`. `base` is `row`, `ring` or `none`. `mode` sets where the hook goes: `two`, `front2`, `back`, `post` or `layers`.
 
+## How the stitch animation works
+
+- The yarn is one continuous list of control points in 3D (x right, y up, z towards the viewer, 1 unit = 1 stitch width). A uniform B-spline smooths it, so there are no corners.
+- `compile` runs the moves and stores a snapshot before and after each one. Every loop, wrap and finished stitch is an element with exactly 11 control points, so any shape can turn smoothly into any other. `moment(lesson, move, t)` returns the points for one instant.
+- `draw` projects the strand from slightly above, cuts it into short lengths, sorts yarn and hook lengths by z, and paints each with an outline, two tones and a highlight. Over and under come from real depth, never from drawing order.
+- The strand being worked is paler. It settles to the normal colour once the move is done.
+- `bias` pushes the hook in front of or behind the fabric while it is inserted.
+- New yarn must lift off the resting strand. `tests/check_animation.js` fails if any part of the strand jumps between frames.
+
 ## State and saving
 
 `localStorage.crochetStudio` holds everything (learned lessons, options, colours, current line per piece). When the page runs as a Claude artifact, `app.js` also saves to that user's private record through `window.claude`. Outside Claude that code does nothing.
@@ -59,7 +68,7 @@ A lesson is a string of moves: `W` yarn over before inserting, `I` insert, `Y` y
 ## Known limits
 
 - No pattern has been test-crocheted. Counts are checked in code, and yarn amounts are estimates.
-- The stitch animations are simplified drawings, not exact yarn paths.
+- The stitch animations are simplified. Loops on the hook are spaced out and stretched a little so they can be told apart.
 - Saving across devices inside Claude hasn't been tested with a second device.
 - The source is compact, with short names and long lines. Reformatting it would be a sensible first job if several people will work on it.
 - Without WebGL the 3D models don't show. Lessons and written instructions still work.

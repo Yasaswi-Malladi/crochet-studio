@@ -33,12 +33,13 @@ To host it on GitHub Pages, go to **Settings > Pages** and deploy from the `main
 - **Patterns are data.** Each project lists the stitch count of every line. The instructions, stitch symbols and 3D model all come from those lists, so they can't drift apart.
 - **The elephants started as smooth 3D shapes.** The scripts in `tools/sculpt` blend simple solids with signed distance functions, slice the result one crochet round apart, and pick the nearest stitch counts that can really be worked.
 - **The 3D models** place every stitch as an instanced mesh with three.js. Ruffle height is solved from the number of stitches in the edge.
-- **Lessons are lists of moves.** Double crochet is `W I Y U Y T2 Y T2 N`: yarn over, insert, yarn over, pull up, and so on. `src/stitchanim.js` turns those moves into a 2D canvas animation, so a new stitch needs no artwork.
+- **Lessons are lists of moves.** Double crochet is `W I Y U Y T2 Y T2 N`: yarn over, insert, yarn over, pull up, and so on. `src/stitchanim.js` turns those moves into one continuous strand of yarn, smooths it with a B-spline and draws it in short lengths sorted by depth. Every crossing shows which strand is really on top, and a new stitch needs no artwork.
 
 ## Tests
 
 ```
 node tests/check_patterns.js        # every written line of every variation
+node tests/check_animation.js       # no sudden jumps in any stitch animation
 python3 tests/click_through.py      # every project and lesson in a real browser
 ```
 
