@@ -16,13 +16,19 @@ Not sure how a stitch works? Tap its symbol and the model switches to an animati
 
 ## Learn the stitches
 
-There are 20 animated lessons, from the slip knot and magic circle to bobbles, ruffles and colour changes. The yarn is drawn as one continuous strand, so you can see what passes over and under at every crossing.
+There are 25 animated lessons, from the slip knot and magic circle to post stitches, clusters, ruffles and colour changes. The yarn is drawn as one continuous strand, so you can see what passes over and under at every crossing.
 
 | Double crochet | The lesson page |
 | :---: | :---: |
 | <img src="docs/stitch.gif" width="380" alt="Animation of a hook working a double crochet"> | <img src="docs/learn.png" width="460" alt="The double crochet lesson, with a diagram for every step"> |
 
 Each lesson has a diagram for every step, a count of the loops on the hook, speed control and a scrubber.
+
+## See how shapes are made
+
+Every curve in crochet comes from how many stitches you add or skip, and where. The Shapes section builds ten of them row by row: circle, oval, triangle, half circle, ruffle, ball, cone, tube, and a tube bent two ways, with short rows or with taller stitches on one side.
+
+![Ten shapes: five flat and five 3D](docs/shapes.png)
 
 ## Turn a written pattern into a model
 

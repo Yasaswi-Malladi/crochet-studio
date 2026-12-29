@@ -10,7 +10,7 @@ for key, name in (('FLOPPY', 'p_floppy.js'), ('STANDING', 'p_standing.js'), ('MA
 page = read('app.html')
 for key, code in (('YARN', read('yarn3d.js')), ('LAB', read('stitchanim.js')), ('LESSONS', read('lessons.js')), ('PROJECTS', projects),
                   ('YARDAGE', read('yardage.js')), ('PATTERN', read('pattern.js')), ('FORMER', read('former.js')),
-                  ('IMPORTER', read('importer.js').replace("/*EXAMPLE*/''", json.dumps(read('example.txt')))), ('APP', read('app.js'))):
+                  ('IMPORTER', read('importer.js').replace("/*EXAMPLE*/''", json.dumps(read('example.txt')))), ('SHAPES', read('shapes.js')), ('APP', read('app.js'))):
     page = page.replace('/*%s*/' % key, code)
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'index.html')
 with open(out, 'w', encoding='utf-8') as f:

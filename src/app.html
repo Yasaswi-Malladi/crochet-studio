@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crochet studio</title>
-<meta name="description" content="A crochet tutorial app with two sides. Learn has 20 illustrated, animated lessons where a hook and yarn make each stitch step by step, from slip knot and magic circle to bobbles, ruffles and joining pieces. Projects lets you recolour a pattern, then build it line by line or stitch by stitch. Paste any written pattern and it becomes a model too, with instructions beside a woolly 3D model that grows. Lilac and raspberry. Also: learn to crochet, amigurumi builder, stitch animations, row counter.">
+<meta name="description" content="A crochet tutorial app with two sides. Learn has 25 illustrated, animated lessons where a hook and yarn make each stitch step by step, from slip knot and magic circle to bobbles, post stitches, ruffles and joining pieces. Shapes shows how circles, balls, cones and bent tubes are made, including short rows. Projects lets you recolour a pattern, then build it line by line or stitch by stitch. Paste any written pattern and it becomes a model too, with instructions beside a woolly 3D model that grows. Lilac and raspberry. Also: learn to crochet, amigurumi builder, stitch animations, row counter.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191428);--ink:light-dark(#2a2144,#f3eefe);--soft:light-dark(#5f5680,#beb4dc);--stage:light-dark(#e4dbfb,#392c63);--pale:light-dark(#f5f1fe,#241c3b);--line:light-dark(#ddd4f3,#43376b);--hot:light-dark(#cf2f64,#ff86a9);--on:light-dark(#fff,#2b0a18);--sun:#ffd05c}
@@ -16,13 +16,13 @@ button[aria-pressed=true],button[aria-current=true]{background:var(--ink);color:
 .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}.scroll>*{flex:none}.s{color:var(--soft);font-size:15px}
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:22px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:40px;padding:6px 13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+.sg{margin:26px 0 12px}</style></head><body>
 <style>
 header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(16px,3vw);border-bottom:1px solid var(--line)}header b{font:600 22px/1 Fredoka,sans-serif;margin-right:auto}
 main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 @media(max-width:560px){header{padding-block:8px;gap:8px 6px}header b{font-size:18px}header button{font-size:13px;min-height:40px;padding:6px 10px}header .nav{order:9;flex:1 0 100%}.nav button{flex:1;font-size:15px}main{padding-top:14px}#top{gap:8px}#top h1{flex:1;font-size:23px}#top .seg button{padding:6px 10px;font-size:14px}}
 </style>
-<header><b>Crochet studio</b><div class="seg nav" role="group" aria-label="Section"><button id="n-learn">Learn</button><button id="n-projects">Projects</button></div><div class="seg" role="group" aria-label="Stitch names"><button id="t-us">US</button><button id="t-uk">UK</button></div><button id="lefty" aria-pressed="false">Left-handed</button></header>
+<header><b>Crochet studio</b><div class="seg nav" role="group" aria-label="Section"><button id="n-learn">Learn</button><button id="n-shapes">Shapes</button><button id="n-projects">Projects</button></div><div class="seg" role="group" aria-label="Stitch names"><button id="t-us">US</button><button id="t-uk">UK</button></div><button id="lefty" aria-pressed="false">Left-handed</button></header>
 <main>
 <style>
 .ln{display:grid;gap:0 32px;grid-template-columns:minmax(0,1fr)}#stage{background:var(--stage);border-radius:22px;overflow:hidden;position:relative}#lcv{max-height:58vh;object-fit:contain}
@@ -45,7 +45,7 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 </div></div></section>
 
 <style>
-#cards{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}#cards article{background:var(--pale);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}#cards canvas{background:var(--stage)}#cards .b{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1;gap:4px}#cards .r{margin-top:auto;padding-top:8px}
+.cards{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.cards article{background:var(--pale);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}.cards canvas{background:var(--stage)}.cards .b{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1;gap:4px}.cards .r{margin-top:auto;padding-top:8px}
 </style>
 <section id="v-paste" hidden><style>
 #pgrid{display:grid;gap:22px 34px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){#pgrid{grid-template-columns:1fr 1fr}#ptx{height:min(62vh,640px)}#pside{position:sticky;top:12px;align-self:start}}
@@ -60,7 +60,8 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 <div class="r" style="margin-top:12px"><button class="go" id="pgo">Build the model</button><button id="pex">Try an example</button><div class="seg" role="group" aria-label="Stitch terms in this pattern"><button id="pt-auto">Auto</button><button id="pt-us">US</button><button id="pt-uk">UK</button></div></div></div>
 <div id="pside"><div id="pe"><h3>What it can read</h3><ul><li>Rounds and rows: <code>Rnd 4:</code>, <code>R 3-6:</code>, <code>7)</code></li><li>Repeats: <code>(2 sc, inc)*6</code>, <code>*sc in next 2, dec* repeat around</code></li><li>US, UK and <code>X V A</code> short forms, plus the pattern’s own abbreviation list</li><li>Colour changes, eye positions and notes on where to sew</li></ul></div><canvas id="pcv" hidden role="img" aria-label="3D model built from the pattern. Drag to turn it."></canvas>
 <div id="prs" hidden><div id="psv" style="margin:14px 0"><label for="ptt" class="s">Name</label><input id="ptt" maxlength="60"><div class="r" style="margin-top:10px"><button class="go" id="psg">Save and start building</button><button id="psd">Save and adjust</button></div></div><div id="prep" aria-live="polite"></div></div></div></div></section>
-<section id="v-projects" hidden><h1>Pick something to make</h1><p>Colour it in, then build it line by line with a model that grows as you go.</p><div id="cards"></div></section>
+<section id="v-shapes" hidden><h1>How shapes are made</h1><p>Every curve in crochet comes from how many stitches you add or skip, and where. Build one row by row and watch it take shape.</p><h2 class="sg">Flat shapes</h2><div class="cards" id="sflat"></div><h2 class="sg">3D shapes</h2><div class="cards" id="s3d"></div></section>
+<section id="v-projects" hidden><h1>Pick something to make</h1><p>Colour it in, then build it line by line with a model that grows as you go.</p><div class="cards" id="cards"></div></section>
 
 <style>
 #top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px}#top h1{margin:0;font-size:clamp(26px,4vw,34px)}#top .seg{margin-left:auto}
@@ -94,6 +95,7 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 /*PATTERN*/
 /*FORMER*/
 /*IMPORTER*/
+/*SHAPES*/
 </script>
 <script>
 /*APP*/
