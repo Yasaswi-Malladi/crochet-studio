@@ -4,7 +4,7 @@ const Yarn=window.THREE&&(()=>{const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);let
  R3.outputEncoding=T.sRGBEncoding;R3.setClearColor(0,0);
  // ---- stitch library. hh = height in single crochet rows; strands are [from, to, radius] in stitch widths ----
  // each leg of the V dives in at the bottom, bows out over the surface and tucks away at the top, the way a loop does
- const vee=(y,k=1)=>[1,-1].map(m=>[[[m*.03,y-.68*k,-.20],[m*.10,y-.40*k,.02],[m*.27,y+.04*k,.085],[m*.44,y+.42*k,.03],[m*.48,y+.66*k,-.18]],.30]);
+ const vee=(y,k=1)=>[1,-1].map(m=>[[[m*.03,y-.68*k,-.20],[m*.10,y-.40*k,.02],[m*.27,y+.04*k,.085],[m*.44,y+.42*k,.03],[m*.48,y+.66*k,-.18]],.325]);
  const top=y=>[[[.03,y-.42,.1],[.46,y+.12,.06],.28],[[-.03,y-.42,.06],[-.46,y+.12,.02],.28]];
  const post=(a,b,z=0,q=.27)=>[[[-.15,a,z],[.12,b,z+.05],q],[[.15,a,z],[-.12,b,z],q]];
  const wrap=(y,z=.2)=>[[[-.27,y-.13,z],[.27,y+.13,z+.04],.13]];
@@ -41,13 +41,13 @@ const Yarn=window.THREE&&(()=>{const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);let
   float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
   vec3 studio(vec3 c,vec3 n,vec3 F,float soft){
    vec3 m=normalize(mix(n,F,soft));float up=.5+.5*m.y;
-   vec3 L=mix(vec3(.50,.44,.53),vec3(.68,.71,.80),smoothstep(.05,1.,up));
+   vec3 L=mix(vec3(.63,.56,.66),vec3(.80,.82,.88),smoothstep(.05,1.,up));
    float k=smoothstep(-.55,1.,dot(m,normalize(vec3(-.48,.62,.62))));
-   L+=vec3(.72,.67,.60)*k;
-   vec3 r=pow(max(c,vec3(.0008)),vec3(1.+.20*(1.-k)))*L;
+   L+=vec3(.56,.52,.46)*k;
+   vec3 r=pow(max(c,vec3(.0008)),vec3(1.+.26*(1.-k)))*L;
    float e=pow(1.-clamp(F.z,0.,1.),2.6);                         // the pale edge that light gives wool
    return r+(c*.55+.035)*vec3(.95,.97,1.08)*e*(.25+.6*up);}
-  vec3 film(vec3 x){vec3 a=vec3(.62),h=max(x-a,0.);x=min(x,a)+(1.-a)*(1.-exp(-h/(1.-a)));float l=dot(x,vec3(.25,.6,.15));return mix(x,vec3(l),.10*smoothstep(.7,1.,l));}`;
+  vec3 film(vec3 x){vec3 a=vec3(.62),h=max(x-a,0.);x=min(x,a)+(1.-a)*(1.-exp(-h/(1.-a)));float l=dot(x,vec3(.25,.6,.15));return clamp(mix(vec3(l),x,1.13-.18*smoothstep(.7,1.,l)),0.,1.);}`;
  const VERT=(y)=>`#include <begin_vertex>
   vec3 n0=normal;vS=${y?'uv2':'vec3(0)'};
   #ifdef USE_INSTANCING
@@ -59,17 +59,17 @@ const Yarn=window.THREE&&(()=>{const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);let
  const paintMat=(o,y,body)=>{const m=new T.MeshBasicMaterial(o);m.onBeforeCompile=s=>{s.vertexShader=(y?'attribute vec3 uv2;':'')+'varying vec3 vN,vF,vViewP;varying vec3 vS;varying float vSz;\n'+s.vertexShader.replace('#include <begin_vertex>',VERT(y)).replace('#include <project_vertex>','#include <project_vertex>\nvViewP=-mvPosition.xyz;');
   s.fragmentShader=INK+'\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+body)};m.extensions={derivatives:true};m.customProgramCacheKey=()=>(y?'y':'n')+body.length;return m};
  const wool=()=>paintMat({side:T.FrontSide},1,`vec3 c=diffuseColor.rgb,n=normalize(vN),F=normalize(vF);
-  if(vS.x<0.)c=studio(c*(.58+.27*c),F,F,1.);else{
+  if(vS.x<0.)c=studio(c*(.70+.22*c),F,F,1.);else{
    float px=fwidth(vS.y),far=1.-smoothstep(.02,.085,px),w=vS.x*4.+vS.y*3.6,a=abs(sin(3.14159*w)),ply=pow(a,.55);
    // the plies as gentle relief, and loose fibres lying along them
    float fib=nz(vec2(w*6.,vS.y*7.-vS.x*5.))-.5+.7*(nz(vec2(w*15.,vS.y*10.-vS.x*8.))-.5),fine=1.-smoothstep(.008,.04,px);
-   float hgt=ply*.055+fib*.012*fine;vec3 q=vViewP;vec3 dx=dFdx(q),dy=dFdy(q),r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);vec3 g=sign(det)*(dFdx(hgt)*r1+dFdy(hgt)*r2)*vSz;n=normalize(mix(n,normalize(abs(det)*n-g),.85*far));
-   c*=1.+.20*fib*fine;c*=mix(vec3(1),mix(c*.35+.50,vec3(1),smoothstep(0.,.7,ply)),.75*far);
+   float hgt=ply*.040+fib*.005*fine;vec3 q=vViewP;vec3 dx=dFdx(q),dy=dFdy(q),r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);vec3 g=sign(det)*(dFdx(hgt)*r1+dFdy(hgt)*r2)*vSz;n=normalize(mix(n,normalize(abs(det)*n-g),.85*far));
+   c*=1.+.08*fib*fine;c*=mix(vec3(1),mix(c*.35+.58,vec3(1),smoothstep(0.,.7,ply)),.62*far);
    c*=mix(vec3(1),c*.3+.62,1.-smoothstep(.0,.55,abs(n.z)));        // where one strand turns under the next
-   c=studio(c,n,F,.42);}
+   c=studio(c,n,F,.55);}
   diffuseColor.rgb=film(c);`);
  // eyes, noses, embroidery and hooks. Dark beads get one wide, dim window reflection
- const plain=o=>paintMat(o,0,`vec3 c=diffuseColor.rgb,n=normalize(vN);if(n.z<0.)n=-n;float dk=1.-smoothstep(.01,.06,dot(c,vec3(.33)));c=studio(c,n,n,0.)+dk*vec3(.075,.08,.10)*smoothstep(.72,.95,dot(n,normalize(vec3(-.42,.58,.70))))+dk*vec3(.05,.045,.07)*smoothstep(.2,.9,-n.y);diffuseColor.rgb=film(c);`);
+ const plain=o=>paintMat(o,0,`vec3 c=diffuseColor.rgb,n=normalize(vN);if(n.z<0.)n=-n;float dk=1.-smoothstep(.01,.06,dot(c,vec3(.33)));c=studio(c,n,n,0.)+dk*vec3(.03,.03,.045)*smoothstep(.5,.95,dot(n,normalize(vec3(-.42,.58,.70))))+dk*vec3(.055,.042,.085)*smoothstep(.1,.95,-n.y);diffuseColor.rgb=film(c);`);
  const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
  // st:[{p,t,u,n,w,h}] ends: stitch count after each round
  const part=(name,st,ends,cols,o)=>{const g=new T.Group(),M=new T.Matrix4(),by={};
@@ -123,7 +123,7 @@ const Yarn=window.THREE&&(()=>{const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);let
    vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));
    float s0=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;vec2 o=vec2(0);
    for(int k=0;k<2;k++){float R=k==0?r.x:r.y;vec2 S=R/(-p.z)/pj*.5;for(int i=0;i<12;i++){float t=(float(i)+.5)/12.,g=s0+float(i)*2.39996;vec2 u=v+S*sqrt(t)*vec2(cos(g),sin(g));float zz=raw(u);if(zz>=.9999||zz<=0.)continue;vec3 q=at(u,zz)-p;float l=length(q);float h=max(0.,dot(q,n)/(l+.001)-.12)*(1.-smoothstep(R*.6,R*1.7,l));if(k==0)o.x+=h;else o.y+=h;}}
-   o/=12.;gl_FragColor=vec4(clamp(1.-1.2*o.x,0.,1.),clamp(1.-2.0*o.y,0.,1.),0.,1.);}`);
+   o/=12.;gl_FragColor=vec4(clamp(1.-1.0*o.x,0.,1.),clamp(1.-1.6*o.y,0.,1.),0.,1.);}`);
  const aoB=pass({t:{value:RA.texture},d:{value:RD.texture},nf:NF,px:{value:new T.Vector2()},w:{value:6}},`uniform sampler2D t,d;uniform vec2 nf,px;uniform float w;float Z(vec2 u){return -perspectiveDepthToViewZ(unpackRGBAToDepth(texture2D(d,u)),nf.x,nf.y);}
   void main(){float z=Z(v),W=0.;vec2 s=vec2(0);for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){vec2 u=v+vec2(x,y)*px;float k=exp(-abs(Z(u)-z)/w);s+=texture2D(t,u).rg*k;W+=k;}gl_FragColor=vec4(s/max(W,.001),0.,1.);}`);
  const melt=pass({t:{value:RT.texture},ao:{value:RB.texture},r:{value:new T.Vector2()}},`uniform sampler2D t,ao;uniform vec2 r;
