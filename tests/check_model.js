@@ -1,7 +1,7 @@
 // checks the maths: node tests/check_model.js
 // Reads written lines, follows them stitch by stitch, relaxes the fabric and compares it with the formulas.
 const fs=require('fs'),path=require('path'),src=f=>fs.readFileSync(path.join(__dirname,'../src',f),'utf8');
-const {Graph,Fabric,Calc}=new Function('module',src('pattern.js')+src('graph.js')+src('fabric.js')+src('calc.js')+';return{Graph,Fabric,Calc}')();
+const {Graph,Fabric,Calc}=new Function('module',src('pattern.js')+src('graph.js')+src('fabric.js')+src('writer.js')+src('calc.js')+';return{Graph,Fabric,Calc}')();
 let bad=0;const say=(ok,name,got,want)=>{if(!ok)bad++;console.log((ok?'ok    ':'FAIL  ')+name+': '+got+(want!=null?'   expected '+want:''))};
 const read=(t,uk)=>Graph.fromText(t,uk).read,counts=t=>read(t).pieces.map(p=>p.R.map(r=>r.n+(r.why?'!':'')).join(' ')).join(' | ');
 // 1. lines that were once misread

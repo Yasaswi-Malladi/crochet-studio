@@ -1,11 +1,7 @@
 // calc.js: the shape rules as three small calculators on the Shapes page. The formulas live in fabric.js.
 const Calc=(()=>{
 const T={sc:['Single','sc'],hdc:['Half double','hdc'],dc:['Double','dc'],tr:['Treble','tr']},rep=(n,f)=>Array.from({length:n},(_,i)=>f(i));
-// one round that grows or shrinks from p to n stitches, with the changes spread out evenly
-const line=(p,n,t,odd)=>{const d=n-p,a=Math.abs(d),U=d>0?p:n;if(!d)return`${t} in each st around`;if(d>0&&a>p)return`${Math.round(n/p)} ${t} in each st`;
- const inc=d>0?(t=='sc'?'inc':`2 ${t} in next st`):'dec',off=odd&&a<U?Math.floor(U/a/2):0,out=[];let was=0;for(let i=1;i<=a;i++){const at=Math.round(i*U/a)-off,k=at-was-1;was=at;out.push((k>0?`${t} ${k}, `:'')+inc)}
- if(a>1&&!off&&out.every(o=>o==out[0]))return/[, ]/.test(out[0])?`(${out[0]}) x ${a}`:`${out[0]} x ${a}`;if(U>was)out.push(`${t} ${U-was}`);return out.join(', ')};
-const text=(N,t='sc',name='Sample',odd)=>{const J=t=='sc'?'':', join with sl st';return name.toUpperCase()+'\n'+N.map((n,i)=>`Round ${i+1}: ${typeof n=='string'?n:i?line(N.slice(0,i).reverse().find(v=>typeof v=='number'),n,t,odd&&i%2)+J+` (${n})`:`${n} ${t} in magic ring${J} (${n})`}`).join('\n')};
+const{text}=Writer; // the written rounds come from writer.js
 const circle=(t,add)=>{const f=Fabric.flatIncrease(t),q=add/f;return{f:Math.round(f),say:Math.abs(q-1)<=.11?'It lies flat.':q<1?`It cups into a cone, about ${Math.round(Fabric.coneAngle(add,t)/5)*5}° across at the tip.`:'It ripples, because there’s more edge than a flat circle needs.',text:text(rep(t=='sc'?9:t=='hdc'?7:5,i=>add*(i+1)),t,'Circle')}};
 const bend=(n,ang)=>{const s=Fabric.shortRowsFor(ang,n),r=Fabric.tallRoundsFor(ang,n),m=Math.floor(n/2),N=[];for(let k=Math.min(6,n);k<n;k=Math.min(n,k+6))N.push(k);N.push(...rep(6,()=>n));for(let i=0;i<s.pairs;i++)N.push(`sc in next ${m}, turn, leave the other ${n-m} sts unworked (${m})`,`sc back over those ${m}, turn (${m})`,n);N.push(...rep(6,()=>n));
  return{say:`${s.pairs} ${s.pairs==1?'pair':'pairs'} of short rows over ${m} stitches, with a plain round between pairs. That bends it about ${Math.round(s.gives/5)*5}°.${s.pairs>1?` Without the plain rounds it only bends about ${Math.round(Fabric.bendAngle({n,pairs:s.pairs,on:m,stacked:1})/5)*5}°.`:''}`,more:`With no turning: work half of each round in half doubles for ${r.rounds} ${r.rounds==1?'round':'rounds'}.`,text:text(N,'sc','Tube')+'\nStuff firmly.'}};

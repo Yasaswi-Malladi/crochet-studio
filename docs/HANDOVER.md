@@ -79,6 +79,20 @@ Add an entry to `PROJECTS` that returns:
 - To see how a file is read: `node tests/check_import.js some-pattern.txt`. To support a new way of writing patterns, add a file to `tests/patterns` with its expected counts.
 - Only commit patterns you wrote or may redistribute.
 
+## Patterns from 3D files
+
+The view is `#model`. The steps, each in its own file:
+
+1. `mesh.js` reads the file into triangles: `Mesh.read(name, buffer)` gives `{objs: [{name, col, tri}], up}`. STEP and IGES go through occt-import-js. The page looks for `occt/occt-import-js.js` and `.wasm` beside itself first, then uses jsDelivr.
+2. `solid.js` fills the triangles in as a grid of small cubes with a distance field. It copes with overlapping parts and small holes.
+3. `unravel.js` does the work. `Unravel.plan(objs, {up, turn, cm, sw, fine, title})` splits the shape at limbs and necks, finds each piece's centre line, measures around it, chooses stitch counts, pairs left with right, names the pieces and writes the text. `boxOf` and `panels` handle boxes. `curve` adds short rows, using `Fabric.shortRowsFor`.
+4. `writer.js` turns counts into written rounds. The calculators use it too, so better wording there helps both.
+5. The text goes through `Importer.make({text, place})`, the same as a pasted pattern. `place` holds where each piece goes. `Places.match` in `former.js` ties it to the pieces by name, so the text can still be edited.
+
+`convert.js` runs steps 2 to 5 in a worker built from the page's own `<script data-core>` blocks. Code in those blocks must not touch the DOM when it loads. If the worker can't start, it runs on the page instead.
+
+`Unravel.compare` gives the usual gap in mm between the finished stitches and the file, and the share of the shape that's covered. Use it to judge any change to the splitting or the stitch counts. Test on several shapes, because a fix for one often breaks another.
+
 ## Yarn estimates
 
 A single crochet is taken as 6.5 times its own width in yarn. Published measurements range from about 6 to 7. Other stitches are multiples of that: slip stitch and chain 0.57, hdc 1.48, dc 2.02, following a test of three yarns by Megan Booth (tomrocksmaths.com). Decreases (1.45), bobbles, puffs, loops and trebles are unmeasured estimates. Each piece adds half a metre for ends, and the shopping list adds 15%. If someone measures 20 of their own stitches, everything scales to that.
@@ -122,6 +136,7 @@ Circle, ruffle, ball, cone and tube are ordinary pattern text run through the im
 - The source is compact, with short names and long lines. Reformatting it would be a sensible first job if several people will work on it.
 - The importer reads text only. Lace, garments and charts are out of scope, and placement is a guess when the pattern doesn't say where a piece goes.
 - Without WebGL the 3D models don't show. Lessons and written instructions still work.
+- 3D files: a handle that joins at both ends is only sewn at one end, L-shaped CAD parts turn into rounded lumps, and feet that touch can merge into one piece. Open shells with a big gap may lose half the shape.
 
 ## Ideas not started
 

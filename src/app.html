@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crochet studio</title>
-<meta name="description" content="A crochet tutorial app with two sides. Learn has 30 illustrated, animated lessons where a hook and yarn make each stitch step by step, from slip knot and magic circle to bobbles, post stitches, ruffles and joining pieces. Shapes shows how circles, balls, cones and bent tubes are made, including short rows. Projects lets you recolour a pattern, then build it line by line or stitch by stitch. Paste any written pattern and it becomes a model too, with instructions beside a woolly 3D model that grows. Lilac and raspberry. Also: learn to crochet, amigurumi builder, stitch animations, row counter.">
+<meta name="description" content="A crochet tutorial app with two sides. Learn has 30 illustrated, animated lessons where a hook and yarn make each stitch step by step, from slip knot and magic circle to bobbles, post stitches, ruffles and joining pieces. Shapes shows how circles, balls, cones and bent tubes are made, including short rows. Projects lets you recolour a pattern, then build it line by line or stitch by stitch. Paste any written pattern and it becomes a model too, or open a 3D file (STL, STEP, OBJ, GLB) and get a crochet pattern for it, with instructions beside a woolly 3D model that grows. Lilac and raspberry. Also: learn to crochet, amigurumi builder, stitch animations, row counter.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191428);--ink:light-dark(#2a2144,#f3eefe);--soft:light-dark(#5f5680,#beb4dc);--stage:light-dark(#e4dbfb,#392c63);--set:radial-gradient(75% 70% at 50% 42%,light-dark(#f3eefe,#4b3b80),light-dark(#e1d7fa,#352859) 68%,light-dark(#d3c6f4,#2a1f4a));--pale:light-dark(#f5f1fe,#241c3b);--line:light-dark(#ddd4f3,#43376b);--hot:light-dark(#cf2f64,#ff86a9);--on:light-dark(#fff,#2b0a18);--sun:#ffd05c}
@@ -60,6 +60,20 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 <div class="r" style="margin-top:12px"><button class="go" id="pgo">Build the model</button><button id="pex">Try an example</button><div class="seg" role="group" aria-label="Stitch terms in this pattern"><button id="pt-auto">Auto</button><button id="pt-us">US</button><button id="pt-uk">UK</button></div></div></div>
 <div id="pside"><div id="pe"><h3>What it can read</h3><ul><li>Rounds and rows: <code>Rnd 4:</code>, <code>R 3-6:</code>, <code>7)</code></li><li>Repeats: <code>(2 sc, inc)*6</code>, <code>*sc in next 2, dec* repeat around</code></li><li>US, UK and <code>X V A</code> short forms, plus the pattern’s own abbreviation list</li><li>Colour changes, eye positions and notes on where to sew</li></ul></div><canvas id="pcv" hidden role="img" aria-label="3D model built from the pattern. Drag to turn it."></canvas>
 <div id="prs" hidden><div id="psv" style="margin:14px 0"><label for="ptt" class="s">Name</label><input id="ptt" maxlength="60"><div class="r" style="margin-top:10px"><button class="go" id="psg">Save and start building</button><button id="psd">Save and adjust</button></div></div><div id="prep" aria-live="polite"></div></div></div></div></section>
+<section id="v-model" hidden><style>
+#mdrop{border:2px dashed var(--hot);border-radius:22px;padding:22px 20px;margin:4px 0 18px}#mdrop.on{background:var(--pale)}#mdrop p:last-child{margin:0}#mfile{position:absolute;width:1px;height:1px;opacity:0}label.btn{display:inline-flex;align-items:center;font-weight:700;font-size:15px;line-height:1.2;min-height:44px;padding:8px 18px;border-radius:22px;cursor:pointer}#mfile:focus-visible+label{outline:3px solid var(--hot);outline-offset:2px}
+#mtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}#mtwo figure{margin:0}#mtwo canvas{background:var(--set);border-radius:22px}#mtwo figcaption{font:500 17px Fredoka,sans-serif;margin:8px 4px 0}#mtwo .wait{opacity:.35;transition:opacity .2s}
+#msay{min-height:1.5em;margin:12px 0;font-weight:700}#msay.err{color:var(--hot)}#mgrid{display:grid;gap:8px 34px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){#mgrid{grid-template-columns:1fr 1fr}}#mset label{display:flex;justify-content:space-between;margin-top:6px}
+#mlist{width:100%;border-collapse:collapse;margin:4px 0 16px}#mlist td{padding:8px 0;border-bottom:1px solid var(--line)}#mlist td+td{text-align:right;color:var(--soft)}#mnm{font:700 16px "Nunito Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:9px 12px;min-height:44px;width:100%}
+#mtx{white-space:pre-wrap;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--pale);border-radius:18px;padding:14px 16px;margin:10px 0;overflow-wrap:anywhere}#mres summary{font:500 19px Fredoka,sans-serif;cursor:pointer;min-height:40px;padding-top:8px}
+</style><div class="r" style="margin-bottom:10px"><button id="mback" aria-label="Back">‹</button><h1 style="margin:0;font-size:clamp(26px,4vw,34px)">Turn a 3D file into a pattern</h1></div>
+<div id="mdrop"><p>Open a model from Blender, CAD or a 3D printing site. The app splits it into pieces you can crochet, works out every round and writes the pattern.</p><div class="r" style="margin-bottom:10px"><input type="file" id="mfile"><label for="mfile" class="btn go">Choose a file</label><button id="mex">Try an example</button></div><p class="s">STL, STEP, OBJ, PLY, GLB or IGES. The file stays on your device.</p></div>
+<p id="msay" role="status"></p>
+<div id="mres" hidden><div id="mtwo"><figure><canvas id="mcv0" role="img" aria-label="The model in your file. Drag to turn both."></canvas><figcaption>Your file</figcaption></figure><figure><canvas id="mcv1" role="img" aria-label="The crochet version. Drag to turn both."></canvas><figcaption>In crochet</figcaption></figure></div>
+<div class="r" style="margin:14px 0 4px"><button id="mup">Stand it another way up</button><button id="mturn">Turn it to face front</button></div>
+<div id="mgrid"><div id="mset"><label for="mcm"><b>Longest side</b><span id="mcmv"></span></label><input type="range" id="mcm" min="8" max="70" step="1"><label for="mhk"><b>Hook</b><span id="mhkv"></span></label><input type="range" id="mhk" min="2" max="10" step="0.5"><label for="mfn"><b>Detail</b><span id="mfnv"></span></label><input type="range" id="mfn" min="0" max="2" step="1"><p class="s" id="mhint"></p></div>
+<div id="mout"><div id="mwarn"></div><table id="mlist"></table><label for="mnm" class="s">Name</label><input id="mnm" maxlength="60"><div class="r" style="margin-top:10px"><button class="go" id="msv">Save and start building</button><button id="mds">Save and design</button></div></div></div>
+<details id="mdet"><summary>Read the pattern</summary><p class="s">It’s worked out by the app and hasn’t been crocheted by a person yet, so check each piece as you go. You can edit it after you save.</p><button id="mcp">Copy the pattern</button><pre id="mtx"></pre></details></div></section>
 <section id="v-shapes" hidden><h1>How shapes are made</h1><p>Every curve in crochet comes from how many stitches you add or skip, and where. Build one row by row and watch it take shape.</p><h2 class="sg">Flat shapes</h2><div class="cards" id="sflat"></div><h2 class="sg">3D shapes</h2><div class="cards" id="s3d"></div><h2 class="sg">Work it out</h2><p>Set the size or angle you want, and get the stitches.</p><div id="calc"></div></section>
 <section id="v-projects" hidden><h1>Pick something to make</h1><p>Colour it in, then build it line by line with a model that grows as you go.</p><div class="cards" id="cards"></div></section>
 
@@ -87,7 +101,7 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
+<script data-core>
 /*YARN*/
 /*LAB*/
 /*LESSONS*/
@@ -99,6 +113,13 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 /*FORMER*/
 /*IMPORTER*/
 /*SHAPES*/
+</script>
+<script data-core>
+/*WRITER*/
+/*SOLID*/
+/*MESH*/
+/*UNRAVEL*/
+/*CONVERT*/
 </script>
 <script>
 /*CALC*/

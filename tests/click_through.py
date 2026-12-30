@@ -42,6 +42,12 @@ with sync_playwright() as p:
     page.fill('#ptx', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'patterns', 'bent.txt'), encoding='utf-8').read())
     page.click('#pgo'); page.wait_for_timeout(2500)
     if 'adds up' not in page.inner_text('#psum'): problems.append('short rows: ' + page.inner_text('#psum'))
+    # a 3D file becomes a pattern, is saved, and can be built
+    page.evaluate("location.hash='model'"); page.wait_for_timeout(300); page.click('#mex')
+    page.wait_for_function("/^Done/.test(document.getElementById('msay').textContent)||document.getElementById('msay').className=='err'", timeout=90000)
+    if 'Done' not in page.inner_text('#msay') or 'Beak' not in page.inner_text('#mlist'): problems.append('3D file: ' + page.inner_text('#msay'))
+    page.click('#msv'); page.wait_for_timeout(1500)
+    if page.inner_text('#pt') != 'Duckling' or not page.query_selector_all('#lines button'): problems.append('3D file: not saved')
     # the calculators at the ends of their sliders
     page.evaluate("location.hash='shapes'"); page.wait_for_selector('#calc h3')
     for k in 'cbo': page.click(f'[data-see={k}]')
