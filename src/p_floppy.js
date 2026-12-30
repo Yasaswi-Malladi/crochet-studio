@@ -101,7 +101,7 @@ const buildEl=()=>{const{V,part,rev,loft,occlude,ball,strand,wool,T}=Yarn,o={mat
  occlude(ps,14);
  const g=new T.Group();ps.forEach(p=>g.add(p.g));
  // smooth sculpture and slices
- const sm=new T.Group(),ln=new T.Group(),mat=[0,1].map(()=>new T.MeshStandardMaterial({roughness:.75,side:T.DoubleSide})),lm=new T.LineBasicMaterial();
+ const sm=new T.Group(),ln=new T.Group(),mat=[0,1].map(()=>Yarn.plain({side:T.DoubleSide})),lm=new T.LineBasicMaterial();
  const mesh=(RR,mt,mir)=>{const P=[],I=[],K=RR[0].length;RR.forEach(r=>r.forEach(p=>P.push(p[0]*mir,p[1],p[2])));for(let k=0;k<RR.length-1;k++)for(let i=0;i<K;i++){const a=k*K+i,b=k*K+(i+1)%K;I.push(a,b,a+K,b,b+K,a+K)}for(const r of[0,RR.length-1]){const q=[0,1,2].map(j=>RR[r].reduce((a,p)=>a+p[j],0)/K);P.push(q[0]*mir,q[1],q[2]);const z=P.length/3-1;for(let i=0;i<K;i++)r?I.push(r*K+i,r*K+(i+1)%K,z):I.push((i+1)%K,i,z)}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setIndex(I);G.computeVertexNormals();const q=new T.Mesh(G,mt);sm.add(q)},
  rl=(r,mir)=>ln.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(r.map((p,i)=>{const c=[0,1,2].map(j=>r.reduce((a,q)=>a+q[j],0)/r.length),d=unit(p.map((v,j)=>v-c[j]));return V((p[0]+d[0])*mir,p[1]+d[1],p[2]+d[2])})),lm));
  {const F=[];HS.forEach((s,k)=>{const n=HS[k+1];for(let j=0;j<(n?3:1);j++)F.push(mainRing(n?s+(n-s)*j/3:s))});F.push(R.main[35]);mesh(F,mat[0],1);R.main.forEach(r=>rl(r,1))}
