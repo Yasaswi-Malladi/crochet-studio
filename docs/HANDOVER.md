@@ -67,7 +67,8 @@ Add an entry to `PROJECTS` that returns:
 - Pieces the pattern leaves unstuffed and presses flat (ears, fins, collars) are folded into two layers by `fold`, get a rounded tip, and are slid along their own length by `sew` until the open edge meets the surface behind. A ruffle at the neck drapes over the shoulders and arms.
 - The elephants and manta ray don't use this solver. They were sculpted first, then checked against the same physics:
   - Manta ray: flat panels sewn at the edge can't keep a sculpted thickness. `tools/manta_sim.js` stuffs the real net of stitches, and `p_manta.js` uses the result (`PUFF`): about 10 cm thick in the middle, thin at the wing tips, edges pulled in.
-  - Standing elephant: trunk rounds 5 to 10 couldn't curl with equal stitches all round. Rounds 6, 8 and 10 now have hdc on the outside of the bend, and a hidden thread is pulled along the underside.
+  - Standing elephant: the trunk couldn't bend with equal stitches all round. `SHORT` in `p_standing.js` lists its lines with short rows added: 2 pairs on the underside for the curl and 3 pairs on the top half where it drops from the face. `layHead` places them by sharing out each side's own length. The `trunk` option switches to the older version, with taller stitches and pull-threads. `HL` converts the old round numbers used in notes and steps.
+  - The pasted-pattern reader doesn't understand short rows yet. It flags them as lines that don't add up.
   - Floppy elephant: it moved by about 5% of its length, so the counts didn't change. The ears now hang from the seam.
 - `Former.assemble` places pieces by role, which comes from the heading (`ROLES` in `pattern.js`). `adj` holds the user's changes per piece: `role, up, apart, tilt`.
 - To see how a file is read: `node tests/check_import.js some-pattern.txt`. To support a new way of writing patterns, add a file to `tests/patterns` with its expected counts.

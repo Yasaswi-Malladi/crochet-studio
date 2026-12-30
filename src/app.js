@@ -43,7 +43,7 @@ $('scr').oninput=e=>{play=false;pl();scrubbing=1;const T=lab.dur.reduce((a,b)=>a
 $('ld').onclick=()=>{S.learned[cur]=!S.learned[cur];save();toc();$('ld').textContent=S.learned[cur]?'Learned ✓':'Mark as learned';press('ld',S.learned[cur])};
 $('lx').onclick=()=>{const i=LESSONS.findIndex(l=>l.id==cur);location.hash='learn-'+LESSONS[(i+1)%LESSONS.length].id;scrollTo(0,0)};
 // ---- projects ----
-const kind=p=>p.replace(/\d$/,''),st=P=>S.proj[P.id]=S.proj[P.id]||{c:P.sw.map(()=>0),o:{},r:{},p:null,k:0},load=P=>{Object.assign(P.OPT,st(P).o);P.variant()};
+const kind=p=>p.replace(/\d$/,''),st=P=>S.proj[P.id]=S.proj[P.id]||{c:P.sw.map(()=>0),o:{},r:{},p:null,k:0},load=P=>{if(P.older)P.older(st(P));Object.assign(P.OPT,st(P).o);P.variant()};
 // patterns the person pasted: kept as text and read again each time
 const own=()=>{for(let i=PROJECTS.length;i--;)if(PROJECTS[i].own){drop(PROJECTS[i]);PROJECTS.splice(i,1)}(S.pats||[]).slice().reverse().forEach(r=>{try{const p=Importer.make(r);if(p.D.pieces.length)PROJECTS.unshift(p)}catch(e){console.warn(e)}})};
 const palette=P=>P.pal(P.sw.map(([,v],i)=>(v[st(P).c[i]]||v[0])[1])),models={};
