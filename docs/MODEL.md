@@ -66,7 +66,8 @@ The measurements are from [How to never lose a game of yarn chicken](https://tom
 - Nobody measured a real bent tube. Two solvers agreeing shows the mechanics are right, not that yarn behaves this way.
 - The stiffness numbers are guesses. No stretch tests of hand crochet turned up.
 - The 6 for a flat circle of single crochet is built in, through a stitch height of 0.955 of its width. It isn't a prediction. Real gauges run from 0.83 to 1.06.
-- Ball shape depends on that same ratio. The usual 36-stitch ball comes out between 0.65 and 1 times as tall as it is wide. `former.js`, which draws the pasted models, makes it a little taller than `fabric.js` does.
+- Ball shape depends on that same ratio. The usual 36-stitch ball comes out between 0.65 and 1 times as tall as it is wide.
+- `former.js`, which draws the pasted models, was tuned to one photo: a finished toy whose head is about 0.93 as tall as it is wide. The model gives 0.92. One photo is thin evidence, and the toy may not match its written pattern exactly.
 - Turning chains (1, 2, 3, 4) only come out right near the yarn and hook the model was fitted to.
 - Bends past about 180° can pass through themselves.
 - Granny squares and lace read correctly but don't relax into a believable shape.
