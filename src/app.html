@@ -60,7 +60,7 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 <div class="r" style="margin-top:12px"><button class="go" id="pgo">Build the model</button><button id="pex">Try an example</button><div class="seg" role="group" aria-label="Stitch terms in this pattern"><button id="pt-auto">Auto</button><button id="pt-us">US</button><button id="pt-uk">UK</button></div></div></div>
 <div id="pside"><div id="pe"><h3>What it can read</h3><ul><li>Rounds and rows: <code>Rnd 4:</code>, <code>R 3-6:</code>, <code>7)</code></li><li>Repeats: <code>(2 sc, inc)*6</code>, <code>*sc in next 2, dec* repeat around</code></li><li>US, UK and <code>X V A</code> short forms, plus the pattern’s own abbreviation list</li><li>Colour changes, eye positions and notes on where to sew</li></ul></div><canvas id="pcv" hidden role="img" aria-label="3D model built from the pattern. Drag to turn it."></canvas>
 <div id="prs" hidden><div id="psv" style="margin:14px 0"><label for="ptt" class="s">Name</label><input id="ptt" maxlength="60"><div class="r" style="margin-top:10px"><button class="go" id="psg">Save and start building</button><button id="psd">Save and adjust</button></div></div><div id="prep" aria-live="polite"></div></div></div></div></section>
-<section id="v-shapes" hidden><h1>How shapes are made</h1><p>Every curve in crochet comes from how many stitches you add or skip, and where. Build one row by row and watch it take shape.</p><h2 class="sg">Flat shapes</h2><div class="cards" id="sflat"></div><h2 class="sg">3D shapes</h2><div class="cards" id="s3d"></div></section>
+<section id="v-shapes" hidden><h1>How shapes are made</h1><p>Every curve in crochet comes from how many stitches you add or skip, and where. Build one row by row and watch it take shape.</p><h2 class="sg">Flat shapes</h2><div class="cards" id="sflat"></div><h2 class="sg">3D shapes</h2><div class="cards" id="s3d"></div><h2 class="sg">Work it out</h2><p>Set the size or angle you want, and get the stitches.</p><div id="calc"></div></section>
 <section id="v-projects" hidden><h1>Pick something to make</h1><p>Colour it in, then build it line by line with a model that grows as you go.</p><div class="cards" id="cards"></div></section>
 
 <style>
@@ -71,6 +71,7 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 #pn{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);font-weight:700;font-size:14px;margin:0;background:var(--bg);border-radius:14px;padding:4px 12px}
 #now{background:var(--pale);border-radius:18px;padding:16px 18px;margin:12px 0}#nr{font:600 24px/1.15 Fredoka,sans-serif;margin:0 0 6px}#nd{font-size:18px;margin:0 0 6px;white-space:pre-line}#nn{margin:6px 0 0;color:var(--hot);font-weight:700}
 #strip{display:flex;flex-wrap:wrap;gap:2px;margin-top:10px}#strip button{padding:0;min-height:30px;width:26px;height:32px;border:0;border-radius:7px;background:none;color:var(--ink)}#strip button.dn{background:var(--line)}#strip button.at{background:var(--sun);color:#2a2144}#strip svg{width:20px;height:22px;display:block;margin:auto}
+#calc .kz{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}#calc section{background:var(--pale);border-radius:22px;padding:18px 20px}#calc h3{margin:0 0 10px}#calc label{display:block;margin-top:10px}#calc .big{font-weight:700;margin:12px 0 6px}#calc canvas{background:var(--stage);border-radius:16px;margin-top:12px;width:100%}#calc details{margin-top:12px}#calc summary{cursor:pointer;min-height:36px}#calc pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}#calc .seg{display:flex}#calc .seg button{flex:1;padding-inline:6px;font-size:14px}
 #lines{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}#lines button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400;padding:9px 6px;line-height:1.4}#lines button b{flex:0 0 2.2em}#lines button[aria-current=true]{background:var(--sun);color:#2a2144}#lines .dn{color:var(--soft)}
 #bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}#bar .go{flex:1 1 130px}
 @media(min-width:860px){#bz{grid-template-columns:minmax(300px,5fr) 7fr}#pane{order:2;position:sticky;top:12px;align-self:start}#lines{max-height:44vh;overflow-y:auto}}
@@ -93,10 +94,13 @@ main{padding:20px max(16px,3vw) 48px;max-width:1360px;margin:auto}
 /*PROJECTS*/
 /*YARDAGE*/
 /*PATTERN*/
+/*GRAPH*/
+/*FABRIC*/
 /*FORMER*/
 /*IMPORTER*/
 /*SHAPES*/
 </script>
 <script>
+/*CALC*/
 /*APP*/
 </script></body></html>

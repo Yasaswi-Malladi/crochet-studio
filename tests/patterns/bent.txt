@@ -1,0 +1,53 @@
+Curly monkey
+Body in brown
+Round 1: 6 sc in magic ring (6)
+Round 2: inc x 6 (12)
+Round 3: (sc, inc) x 6 (18)
+Round 4: (sc 2, inc) x 6 (24)
+Round 5: (sc 3, inc) x 6 (30)
+Rounds 6-11: sc around (30)
+Round 12: (sc 3, dec) x 6 (24)
+Rounds 13-15: sc around (24)
+Round 16: (sc 2, dec) x 6 (18)
+Stuff firmly.
+
+Head in brown
+Round 1: 6 sc in magic ring (6)
+Round 2: inc x 6 (12)
+Round 3: (sc, inc) x 6 (18)
+Round 4: (sc 2, inc) x 6 (24)
+Round 5: (sc 3, inc) x 6 (30)
+Round 6: (sc 4, inc) x 6 (36)
+Rounds 7-12: sc around (36)
+Round 13: (sc 4, dec) x 6 (30)
+Round 14: (sc 3, dec) x 6 (24)
+Round 15: (sc 2, dec) x 6 (18)
+Stuff firmly.
+
+Arms (make 2) in brown
+Rnd 1: 6 sc in magic ring (6)
+Rnd 2: inc x 6 (12)
+Rnds 3-8: sc around (12)
+Rnd 9: sc in next 6 sts, turn, leave remaining sts unworked (6)
+Rnd 10: ch 1, sc 6, turn (6)
+Rnd 11: sc around (12)
+Rnd 12: sc in next 6 sts, turn, leave remaining sts unworked (6)
+Rnd 13: ch 1, sc 6, turn (6)
+Rnds 14-20: sc around (12)
+Stuff lightly.
+
+Tail in brown
+Rnd 1: 8 sc in magic ring (8)
+Rnds 2-6: sc around (8)
+Rnd 7: Short row: sc in next 4, turn. (4)
+Rnd 8: Short row: sc back over those 4, turn. (4)
+Rnd 9: sc around (8)
+Rnd 10: Short row: sc in next 4, turn. (4)
+Rnd 11: Short row: sc back over those 4, turn. (4)
+Rnd 12: sc around (8)
+Rnd 13: Short row: sc in next 4, turn. (4)
+Rnd 14: Short row: sc back over those 4, turn. (4)
+Rnds 15-28: sc around (8)
+Stuff lightly.
+
+Sew the arms to the sides of the body at round 14. Sew the tail to the back. Sew the head to the body. Add 8 mm safety eyes between rounds 9 and 10, 7 stitches apart.

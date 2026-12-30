@@ -28,6 +28,9 @@ A single-page crochet tutorial app. No framework, no build dependencies, no back
 | `src/projects.js` | One entry per project |
 | `src/yardage.js` | `Yardage.need(project, cm20?)`: metres of yarn per colour |
 | `src/pattern.js` | `Pattern.read(text, uk?)`: a written pattern into pieces, rounds and single stitches |
+| `src/graph.js` | `Graph`: follows each line round the live edge, so short rows and turns land in the right stitches. Runs on top of `pattern.js` |
+| `src/fabric.js` | `Fabric`: relaxes a graph of stitches into a 3D shape, and holds the shape formulas |
+| `src/calc.js` | `Calc`: the "Work it out" calculators on the Shapes page |
 | `src/former.js` | `Former`: stitches into a relaxed 3D shape, then the pieces put together |
 | `src/importer.js` | `Importer.make(record)`: a pasted pattern as a project with the usual interface |
 | `src/shapes.js` | The eleven teaching shapes, as small projects with `shape: 'flat'` or `'3d'` |
@@ -67,9 +70,9 @@ Add an entry to `PROJECTS` that returns:
 - Pieces the pattern leaves unstuffed and presses flat (ears, fins, collars) are folded into two layers by `fold`, get a rounded tip, and are slid along their own length by `sew` until the open edge meets the surface behind. A ruffle at the neck drapes over the shoulders and arms.
 - The elephants and manta ray don't use this solver. They were sculpted first, then checked against the same physics:
   - Manta ray: flat panels sewn at the edge can't keep a sculpted thickness. `tools/manta_sim.js` stuffs the real net of stitches, and `p_manta.js` uses the result (`PUFF`): about 10 cm thick in the middle, thin at the wing tips, edges pulled in.
-  - Standing elephant: the trunk couldn't bend with equal stitches all round. `SHORT` in `p_standing.js` lists its lines with short rows added: 2 pairs on the underside for the curl and 3 pairs on the top half where it drops from the face. `layHead` places them by sharing out each side's own length. The `trunk` option switches to the older version, with taller stitches and pull-threads. `HL` converts the old round numbers used in notes and steps.
-  - The pasted-pattern reader doesn't understand short rows yet. It flags them as lines that don't add up.
+  - Standing elephant: the trunk couldn't bend with equal stitches all round. `SHORT` in `p_standing.js` lists its lines with short rows added: 3 pairs on the underside for the curl and 4 pairs on the top half where it drops from the face. By the model that's about 100° and 80°; the sculpture has 115° and 83°. `layHead` places them by sharing out each side's own length. The `trunk` option switches to the older version, with taller stitches and pull-threads. `HL` converts the old round numbers used in notes and steps.
   - Floppy elephant: it moved by about 5% of its length, so the counts didn't change. The ears now hang from the seam.
+- Pieces with short rows, or with one side worked in taller stitches, go to `Fabric.relax` instead (`bends` and `surface` in `former.js`). Everything else still uses `Former.solve`. The maths, the numbers and the known limits are in [MODEL.md](MODEL.md).
 - `Former.assemble` places pieces by role, which comes from the heading (`ROLES` in `pattern.js`). `adj` holds the user's changes per piece: `role, up, apart, tilt`.
 - To see how a file is read: `node tests/check_import.js some-pattern.txt`. To support a new way of writing patterns, add a file to `tests/patterns` with its expected counts.
 - Only commit patterns you wrote or may redistribute.

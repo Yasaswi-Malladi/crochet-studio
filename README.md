@@ -28,6 +28,10 @@ Each lesson has a diagram for every step, a count of the loops on the hook, spee
 
 Every curve in crochet comes from how many stitches you add or skip, and where. The Shapes section builds eleven examples row by row: circle, oval, triangle, half circle, ruffle, granny square, ball, cone, tube, and a tube bent two ways, with short rows or with taller stitches on one side.
 
+Under the examples, three calculators work backwards from what you want: how many stitches to add for a flat circle or a cone, how many short rows bend a tube by a given angle, and the rounds for a ball of a given size. Each one writes the pattern and draws it.
+
+![Calculators for circles, bends and balls](docs/calc.png)
+
 ![Eleven shapes: six flat and five 3D](docs/shapes.png)
 
 ## Turn a written pattern into a model
@@ -75,6 +79,7 @@ It works on phones and desktops, with dark mode, a left-handed view, and US or U
 - **The elephants started as smooth 3D shapes.** The scripts in `tools/sculpt` blend simple solids with signed distance functions, slice the result one crochet round apart, and pick the nearest stitch counts that can really be worked.
 - **Patterns are data.** Each project lists the stitch count of every line. The instructions, stitch symbols and 3D model all come from those lists, so they can't drift apart.
 - **Pasted patterns are read, then relaxed into shape.** `src/pattern.js` turns the text into single stitches. `src/former.js` ties each stitch to its neighbours and to the stitches it was worked into, lets springs and stuffing pressure settle the shape (firmer where the pattern says to stuff firmly), then places the pieces by name.
+- **Bends come from a fabric model.** `src/graph.js` follows short rows and turns stitch by stitch, and `src/fabric.js` settles the result into shape. The bend angles were checked with a second solver written from scratch. [docs/MODEL.md](docs/MODEL.md) has the formulas, the comparisons and the limits.
 - **The 3D models** place every stitch as an instanced mesh with three.js. Ruffle height is solved from the number of stitches in the edge.
 - **Lessons are lists of moves.** Double crochet is `W I Y U Y T2 Y T2 N`: yarn over, insert, yarn over, pull up, and so on. `src/stitchanim.js` turns those moves into one continuous strand, smooths it with a B-spline and draws it in short lengths sorted by depth, so a new stitch needs no artwork.
 
@@ -97,7 +102,8 @@ To host it on GitHub Pages, go to **Settings > Pages** and deploy from the `main
 ```
 node tests/check_patterns.js        # every written line of every variation
 node tests/check_yarn.js            # yarn estimates for every option
-node tests/check_import.js          # nine ways of writing a pattern, a round trip of the app's own instructions, and junk input
+node tests/check_model.js           # short rows, bends and flat circles against the formulas
+node tests/check_import.js          # ten ways of writing a pattern, a round trip of the app's own instructions, and junk input
 node tests/check_mechanics.js       # every loop is really pulled through, and strands don't cut through each other
 python3 tests/click_through.py      # every project and lesson in a real browser
 ```

@@ -37,6 +37,18 @@ with sync_playwright() as p:
     if end != 'All done!' or bad: problems.append(f'pasted example: {end} {bad}')
     page.click('#m-design'); page.wait_for_timeout(500); page.click('[data-ad]'); page.click('[data-ad]'); page.wait_for_timeout(300)
     if page.evaluate('PROJECTS.some(p=>p.own)'): problems.append('pasted example was not deleted')
+    # a pattern with short rows, pasted: nothing flagged, and three pieces bend
+    page.evaluate("location.hash='paste'"); page.wait_for_timeout(300)
+    page.fill('#ptx', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'patterns', 'bent.txt'), encoding='utf-8').read())
+    page.click('#pgo'); page.wait_for_timeout(2500)
+    if 'adds up' not in page.inner_text('#psum'): problems.append('short rows: ' + page.inner_text('#psum'))
+    # the calculators at the ends of their sliders
+    page.evaluate("location.hash='shapes'"); page.wait_for_selector('#calc h3')
+    for k in 'cbo': page.click(f'[data-see={k}]')
+    out = page.evaluate('''async()=>{const bad=[],w=t=>new Promise(r=>setTimeout(r,t));
+      for(const b of document.querySelectorAll('#k-t button')){b.click();for(const end of['min','max'])for(const r of document.querySelectorAll('#calc input')){const v=r.value;r.value=r[end];r.dispatchEvent(new Event('input',{bubbles:true}));if(/undefined|NaN|Infinity/.test(document.getElementById('calc').textContent))bad.push(r.id+' '+end);await w(900);r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))}}return bad}''')
+    print('calculators checked', flush=True)
+    if out: problems.append(f'calculators: {out}')
     ids = page.evaluate("LESSONS.map(l=>l.id)")
     for lid in ids:
         page.evaluate(f"location.hash='learn-{lid}'"); page.wait_for_timeout(150)
